@@ -2,32 +2,70 @@
 
 **Learn it by hand. Fly it with AI.**
 
-A playful, mobile-first learning app for front-end developers: 6 paths, 30 worlds and 111 stops, each lesson with a hands-on playground, a quiz and a mission. Bit, the kawaii co-pilot, helps along the way.
+A playful, mobile-first learning app for front-end developers: 6 paths, 30 worlds and 111 stops. This repository is the rebuild in React + TypeScript + Vite. The lesson content lives here as typed data with no design in it, so you can design the app your own way.
 
-## Run it
+## Open it
 
-Plain HTML, CSS and JavaScript with no build step. Serve the folder with any static server and open `index.html`:
+**In the browser, no install:** [open in StackBlitz](https://stackblitz.com/github/oanh-hth/Craftpilot/tree/claude/rebuild-plan-next-step-ktndu4). If the repository is private, StackBlitz asks you to sign in with GitHub first.
+
+**On your computer** (needs Node 20.19 or newer):
 
 ```sh
-python3 -m http.server 8000
-# then open http://localhost:8000
+npm install
+npm run dev
 ```
 
-On claude.ai the app saves progress per user (the `db` and `user` capabilities) and uses Bit through `sample`. Run locally, progress lives in `localStorage` under the key `pixel-to-prompt-v1`, and Bit's AI replies are off.
+## Commands
 
-## Files
-
-| File | Role |
+| Command | What it does |
 | --- | --- |
-| `index.html` | Shell: top bar, bottom tab bar, script order |
-| `styles.css` | Sky theme tokens, Christmas and Spring overrides, components; mobile-first layer at the end (bottom tab bar under 720 px) |
-| `app.js` | Core: state and saving, paths, flight map, overview, lesson page, tester flags, Logbook, Wings, Projects, router |
-| `content.js` to `content-6.js` | Worlds and lessons (`content-5` = Co-pilot Cove, `content-6` = UX path) |
-| `projects.js` | The 3 projects, milestones, and one Apply it task per world |
-| `builds.js`, `buildlab.js` | Hangar samples and the in-browser editor |
-| `demos-a.js` to `demos-g.js` | One playground per lesson |
+| `npm run dev` | Start the app with live reload |
+| `npm run check` | Typecheck, lint and test: run this before every commit |
+| `npm test` | Run the tests only |
+| `npm run build` | Build for production into `dist/` |
 
-## Where it lives
+## Folders
 
-- Live app: https://claude.ai/artifact/1iM8G4K16hEf2kDaZriYEW
-- This repository is the source of truth from now on. Change code here first, then republish the changed files to the artifact.
+| Folder | What's in it |
+| --- | --- |
+| `src/data/` | All course content as typed data. `types.ts` explains every field. |
+| `src/data/lessons/` | One file per world, for example `w1-layout-lagoon.ts` |
+| `src/` | The app. For now a placeholder page that proves the content loads. |
+| `reference/` | The current app, unchanged, to compare with and borrow playgrounds from. Frozen: don't edit it. |
+| `scripts/` | `extract-content.mjs`, the one-off script that moved the content out of `reference/` |
+
+## The content
+
+Import everything from `src/data/index.ts`:
+
+```ts
+import { WORLDS, PATHS, STOPS, PROJECTS, APPLY_TASKS, LEVELS } from "./data/index.ts";
+import type { Stop, Lesson } from "./data/index.ts";
+```
+
+- A **stop** is a lesson or a capstone. Check `stop.kind` (`"lesson"` or `"capstone"`) and TypeScript knows which fields exist.
+- `body` is HTML. Every other text field is plain text: render it as text, never as HTML.
+- A few bodies use three CSS classes your design needs to style: `callout`, `tagtable` and `codeout`.
+- Colours are token names (`"coral"`), not CSS. Your design tokens decide what they look like.
+- Lesson and quiz ids are the same as in the old app, so saved progress can move over later.
+
+Some fields have clearer names than in the old app:
+
+| Old app | Here |
+| --- | --- |
+| `hue: "var(--c-coral)"` | `color: "coral"` |
+| `keys` | `keyPoints` |
+| quiz `q`, `a`, `c` | `question`, `options`, `answer` |
+| `links: [[label, url]]` | `links: [{ label, url }]` |
+| capstone `type: "project"`, `uses` | `kind: "capstone"`, `skills` |
+| `APPLY: { w1: [project, task] }` | `APPLY_TASKS: { w1: { project, task } }` |
+
+The tests in `src/data/data.test.ts` check that the data is consistent, and that every word matches the reference app.
+
+## The one rule
+
+You write Craftpilot's app code yourself. Claude teaches and reviews: you write it first, Claude explains what to improve, you fix it, and you can explain every line.
+
+## Live app
+
+The current app is still live at https://claude.ai/artifact/1iM8G4K16hEf2kDaZriYEW. Its source is in `reference/`.
