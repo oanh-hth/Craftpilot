@@ -78,6 +78,13 @@
     return p;
   }
   ST.lessonPiece = (lesson) => store()["lesson:" + lesson.id] || null;
+  /* The code "Start over" goes back to: the lesson's own challenge, or the template. */
+  function starterOf(p) {
+    const lesson = p.lesson && window.LESSONS.find((l) => l.id === p.lesson);
+    if (lesson && lesson.studio) return Object.assign({ name: "lesson" }, lesson.studio);
+    const t = TPL[p.tpl] || TPL.blank;
+    return { name: t.name.toLowerCase(), html: t.html, css: t.css, js: t.js };
+  }
   ST.galleryCount = () => Object.values(store()).filter((p) => p.gallery).length;
 
   /* ---------- tiny syntax highlighters ---------- */
@@ -198,9 +205,9 @@
     Object.keys(eds).forEach((k) => (eds[k].root.hidden = k !== first));
     const tabs = window.Q.seg([["html", "HTML"], ["css", "CSS"], ["js", "JS"]], first, (t) => { Object.keys(eds).forEach((k) => (eds[k].root.hidden = k !== t)); eds[t].focus(); });
 
-    const tpl = TPL[p.tpl] || TPL.blank;
-    const resetAsk = h("span", { class: "bl-inline", hidden: "" }, `Go back to the ${tpl.name.toLowerCase()} starter? Your changes will be lost. `,
-      h("button", { class: "btn sm", type: "button", onclick: () => { ["html", "css", "js"].forEach((k) => { p[k] = tpl[k]; eds[k].set(tpl[k]); }); resetAsk.hidden = true; changed(); run(); } }, "Start over"), " ",
+    const tpl = starterOf(p);
+    const resetAsk = h("span", { class: "bl-inline", hidden: "" }, `Go back to the ${tpl.name} starter? Your changes will be lost. `,
+      h("button", { class: "btn sm", type: "button", onclick: () => { ["html", "css", "js"].forEach((k) => { p[k] = tpl[k] || ""; eds[k].set(p[k]); }); resetAsk.hidden = true; changed(); run(); } }, "Start over"), " ",
       h("button", { class: "btn sm", type: "button", onclick: () => (resetAsk.hidden = true) }, "Keep my code"));
     const editCol = h("div", { class: "bl-edit" },
       h("div", { class: "bl-bar" }, tabs, h("button", { class: "btn sm", type: "button", style: "margin-left:auto", onclick: () => (resetAsk.hidden = false) }, "Start over")),
@@ -246,7 +253,10 @@
   ST.mountLesson = (host, lesson, opts) => {
     const key = "lesson:" + lesson.id;
     let p = store()[key];
-    if (!p) { const tp = ST.templateFor(lesson); p = Object.assign({ id: key, title: lesson.title, tpl: tp, html: TPL[tp].html, css: TPL[tp].css, js: TPL[tp].js, lesson: lesson.id, gallery: false, t: 0 }); }
+    if (!p) {
+      const ch = lesson.studio, tp = (ch && ch.tpl) || ST.templateFor(lesson), src = ch || TPL[tp];
+      p = { id: key, title: lesson.title, tpl: tp, html: src.html || "", css: src.css || "", js: src.js || "", lesson: lesson.id, gallery: false, t: 0 };
+    }
     const ensure = () => { if (!store()[key]) { store()[key] = p; window.Q.save(); } };
     const status = h("div", { class: "done-row st-lesson-row" });
     const paint = () => {
@@ -259,8 +269,10 @@
       }
       status.append(h("a", { class: "btn", href: "#studio/" + encodeURIComponent(key), onclick: () => ensure() }, "Open in the Studio ↗"));
     };
-    host.append(h("div", { class: "bl-head" }, h("h3", null, "Studio · make it yourself"),
-      h("p", { class: "muted" }, "Try the idea in real code right here. It saves automatically. Add it to your gallery when you like it.")));
+    const ch = lesson.studio;
+    host.append(h("div", { class: "bl-head" }, h("h3", null, ch ? "Studio challenge" : "Studio · make it yourself"),
+      ch ? h("p", { class: "st-brief" }, ch.brief) : null,
+      h("p", { class: "muted" }, (ch ? "The starter code has numbered comments to guide you. " : "Try the idea in real code right here. ") + "It saves automatically. Add it to your gallery when you like it.")));
     const wb = h("div", { class: "st-wb" });
     host.append(wb, status);
     paint();

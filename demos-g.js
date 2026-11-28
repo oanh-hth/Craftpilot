@@ -12,18 +12,6 @@
   };
   const meter = (pct, color) => h("div", { style: "height:14px;border:2px solid var(--border);border-radius:99px;overflow:hidden;background:var(--card-2)" }, h("i", { style: `display:block;height:100%;width:${Math.max(0, Math.min(100, pct))}%;background:${color || "var(--brand)"};transition:width .35s` }));
 
-  /* ---------- Heuristics ---------- */
-  /* ---------- Laws of UX ---------- */
-  /* ---------- Mental models & signifiers ---------- */
-  /* ---------- Buttons & labels ---------- */
-  /* ---------- Errors & empty states ---------- */
-  /* ---------- Onboarding ---------- */
-  /* ---------- Form UX ---------- */
-  /* ---------- Navigation ---------- */
-  /* ---------- Loading & perceived speed ---------- */
-  /* ---------- SUS ---------- */
-  /* ---------- Funnel ---------- */
-  /* ---------- A/B test simulator ---------- */
   /* ---------- AI expectations ---------- */
   D.aiuxexpect = (el) => {
     const on = { ex: false, can: false, wrong: false, data: false, edit: false };

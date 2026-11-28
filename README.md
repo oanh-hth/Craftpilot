@@ -5,7 +5,7 @@
 A creative + AI course: learn to draw anything with CSS, SVG, canvas and Three.js, make it move, and learn to pilot AI. It is plain HTML, CSS and JavaScript with no build step.
 
 - **Flight School** (4 stops): the box model, events, async JavaScript, React rendering
-- **Creative path** (17 stops): colour, motion, SVG, springs, canvas, generative art, 3D and shaders
+- **Creative path** (22 stops): starts in Sketch Studio (positioning and transforms, drawing with CSS, CSS animation, drawing and animating SVG), then colour, motion, springs, canvas, generative art, 3D and shaders
 - **AI path** (31 stops): models, prompting, structured output, AI-assisted coding, RAG, agents, multimodal, safety and UX for AI
 - **Portfolio Peak** (4 capstones)
 - **Studio**: draw anything with HTML, CSS and JS, with Three.js and GSAP ready to import. Every lesson's Build tab has one too.
@@ -44,10 +44,10 @@ The app checks for `window.claude` and quietly falls back when it isn't there, s
 | `index.html` | Shell: top bar, bottom tab bar, script order |
 | `styles.css` | Sky theme tokens, Christmas and Spring themes, components, mobile-first layer (bottom tab bar under 720 px) |
 | `app.js` | State and saving, paths, flight map, lesson page, tester flags, Logbook, Wings, Projects, router |
-| `content.js`, `content-2.js`, `content-5.js`, `content-6.js` | Worlds and lessons (`content-5.js` = Co-pilot Cove, `content-6.js` = Trust Tides, UX for AI) |
+| `content.js`, `content-2.js`, `content-5.js`, `content-6.js`, `content-7.js` | Worlds and lessons (`content-5.js` = Co-pilot Cove, `content-6.js` = Trust Tides, `content-7.js` = Sketch Studio) |
 | `projects.js` | The 2 projects (Lexigrow, Phòng Trữ Đồ), their milestones, and an Apply it task per world |
 | `studio.js` | The Studio: code editor, live preview with a console, starters, gallery, download |
-| `demos-a.js`, `demos-b.js`, `demos-c.js`, `demos-f.js`, `demos-g.js` | One playground per lesson |
+| `demos-a.js`, `demos-b.js`, `demos-c.js`, `demos-f.js`, `demos-g.js`, `demos-h.js` | One playground per lesson (`demos-h.js` = Sketch Studio) |
 
 Lessons open at `#<lesson-id>`, for example `index.html#svg-draw`. The Studio is `#studio`, and a piece is `#studio/<piece-id>`.
 
@@ -56,6 +56,7 @@ Lessons open at `#<lesson-id>`, for example `index.html#svg-draw`. The Studio is
 - Six starters: blank, CSS drawing, SVG drawing, canvas sketch, Three.js scene, GSAP animation.
 - Your code runs in a sandboxed iframe as an ES module. An import map loads Three.js 0.170.0 (plus `three/addons/`) and GSAP 3.12.5 from jsDelivr, so `import * as THREE from "three"` and `import { gsap } from "gsap"` just work. It needs an internet connection for those two.
 - `console.log` and errors show under the preview, with the line number in your JS.
+- Sketch Studio lessons have a Studio challenge in their Build tab: a brief plus starter code with numbered comments.
 - Pieces save automatically. Add them to your gallery, duplicate them, or download a piece as one `.html` file.
 
 ## Updating this branch

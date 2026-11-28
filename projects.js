@@ -31,6 +31,7 @@
     w1: ["room", "Use the box model on the room app's item cards: border-box sizing, padding inside, margin between, so every card lines up."],
     w2: ["room", "Use event delegation for the room's item list, and load a bill with async/await that shows a clear message when it fails."],
     w3: ["room", "Course parts 5–6: SpendingCard, ExpiringList, ItemForm, the reducer and dragging. Use React DevTools to stop needless re-renders."],
+    w31: ["lexigrow", "Draw Lexigrow's plant yourself: the pot and leaves in CSS or SVG, with a gentle sway animation that stops for reduced motion."],
     w10: ["lexigrow", "Choose Lexigrow's own palette and type scale as tokens, and add a swipe gesture to grade review cards."],
     w4: ["lexigrow", "Animate the plant growing with good easing, draw the stem with an SVG line animation, and FLIP the notes list when it reorders."],
     w9: ["lexigrow", "Make the plant an interactive character (springs or Rive) that reacts to right answers, and a harvest timeline with stagger."],

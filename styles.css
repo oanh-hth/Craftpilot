@@ -339,6 +339,7 @@ main, footer { position: relative; z-index: 1; }
 /* ---------- Studio ---------- */
 .st-grid { margin-top: 4px; }
 .st-tip { font-size: .82rem; }
+.st-brief { margin-top: 6px; padding: 10px 14px; border-radius: 14px; border: 2px dashed var(--border); background: var(--card-2); font-weight: 600; max-width: 80ch; }
 .st-tip code { font: 600 .78rem var(--f-mono); background: var(--card-2); padding: 1px 5px; border-radius: 6px; }
 .st-auto { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; font-size: .85rem; min-height: 44px; }
 .st-box { position: relative; height: 380px; border: 2px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff; }

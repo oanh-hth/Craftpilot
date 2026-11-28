@@ -6,7 +6,6 @@
   const COLS = ["var(--c-coral)", "var(--c-sun)", "var(--c-mint)", "var(--c-sky)", "var(--c-pink)", "var(--c-violet)"];
   const code = (txt) => { const p = h("pre", { class: "codeout" }); p.textContent = txt; return p; };
 
-  /* ---------- Semantic HTML ---------- */
   /* ---------- Box model ---------- */
   D.boxmodel = (el) => {
     const s = { m: 20, b: 6, p: 18, w: 120, bb: false };
@@ -33,9 +32,6 @@
     render();
   };
 
-  /* ---------- Flexbox ---------- */
-  /* ---------- Grid ---------- */
-  /* ---------- Event loop ---------- */
   /* ---------- Event bubbling ---------- */
   D.bubbling = (el) => {
     let stopAt = false, busy = false;
@@ -94,7 +90,6 @@
     return () => stopL && stopL();
   };
 
-  /* ---------- TypeScript shapes ---------- */
   /* ---------- React rendering ---------- */
   D.react = (el) => {
     const N = { App: [50, 12, null], Header: [18, 45, "App"], Counter: [50, 45, "App"], List: [82, 45, "App"], Item1: [66, 80, "List"], Item2: [82, 80, "List"], Item3: [98, 80, "List"] };
@@ -137,9 +132,6 @@
     paint();
   };
 
-  /* ---------- Design tokens ---------- */
-  /* ---------- Contrast checker ---------- */
-  /* ---------- Core Web Vitals ---------- */
   /* ---------- Easing curve editor ---------- */
   D.easing = (el) => {
     let p = [.22, 1, .36, 1];
