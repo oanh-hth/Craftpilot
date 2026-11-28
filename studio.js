@@ -85,7 +85,7 @@
     const t = TPL[p.tpl] || TPL.blank;
     return { name: t.name.toLowerCase(), html: t.html, css: t.css, js: t.js };
   }
-  ST.galleryCount = () => Object.values(store()).filter((p) => p.gallery).length;
+  ST.galleryCount = () => Object.values(store()).filter((p) => p.gallery && !p.deleted).length;
 
   /* ---------- tiny syntax highlighters ---------- */
   const E = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -253,11 +253,12 @@
   ST.mountLesson = (host, lesson, opts) => {
     const key = "lesson:" + lesson.id;
     let p = store()[key];
+    if (p && p.deleted) p = null;
     if (!p) {
       const ch = lesson.studio, tp = (ch && ch.tpl) || ST.templateFor(lesson), src = ch || TPL[tp];
       p = { id: key, title: lesson.title, tpl: tp, html: src.html || "", css: src.css || "", js: src.js || "", lesson: lesson.id, gallery: false, t: 0 };
     }
-    const ensure = () => { if (!store()[key]) { store()[key] = p; window.Q.save(); } };
+    const ensure = () => { const cur = store()[key]; if (!cur || cur.deleted) { store()[key] = p; window.Q.save(); } };
     const status = h("div", { class: "done-row st-lesson-row" });
     const paint = () => {
       status.innerHTML = "";
@@ -299,7 +300,7 @@
     const wrap = h("div", { class: "wrap" });
     root.append(wrap);
     const pieces = store();
-    const p = id ? pieces[decodeURIComponent(id)] : null;
+    const found = id ? pieces[decodeURIComponent(id)] : null, p = found && !found.deleted ? found : null;
     if (id && !p) {
       wrap.append(h("header", { class: "lesson-top" }, h("div", { class: "crumbs" }, h("a", { class: "btn sm", href: "#studio" }, "← Studio")), h("h1", null, "Piece not found"), h("p", { class: "blurb" }, "It may have been deleted.")));
       return null;
@@ -318,7 +319,7 @@
     });
     wrap.append(h("section", { class: "panel" }, h("h2", null, "Start something new"), starters));
 
-    const all = Object.values(pieces).sort((a, b) => (b.t || 0) - (a.t || 0));
+    const all = Object.values(pieces).filter((x) => !x.deleted).sort((a, b) => (b.t || 0) - (a.t || 0));
     const gal = all.filter((x) => x.gallery), drafts = all.filter((x) => !x.gallery && x.t);
     const g = h("section", { class: "panel" }, h("h2", null, "Your gallery ", h("span", { class: "muted tabnum", style: "font:600 1rem var(--f-body)" }, String(gal.length))));
     if (gal.length) { const grid = h("div", { class: "st-gallery" }); gal.forEach((x) => grid.append(card(x))); g.append(grid); }
@@ -346,7 +347,7 @@
     const stop = workbench(wb, p, {});
 
     const delAsk = h("span", { class: "bl-inline", hidden: "" }, "Delete this piece for good? ",
-      h("button", { class: "btn sm", type: "button", onclick: () => { delete store()[p.id]; window.Q.save(); location.hash = "studio"; } }, "Delete"), " ",
+      h("button", { class: "btn sm", type: "button", onclick: () => { store()[p.id] = { id: p.id, deleted: true, t: Date.now() }; window.Q.save(); location.hash = "studio"; } }, "Delete"), " ",
       h("button", { class: "btn sm", type: "button", onclick: () => (delAsk.hidden = true) }, "Keep it"));
     const actions = h("div", { class: "bl-bar", style: "margin-top:14px" },
       p.gallery ? null : h("button", { class: "btn primary sm", type: "button", onclick: (e) => { p.gallery = true; p.t = Date.now(); window.Q.save(); e.target.replaceWith(h("span", { class: "got" }, "✓ In your gallery")); } }, "Add to my gallery"),
