@@ -63,7 +63,7 @@
   const ORDER = ["blank", "css", "svg", "canvas", "three", "gsap"];
 
   /* Which starter fits a lesson. */
-  const BY_WORLD = { w1: "css", w2: "canvas", w10: "css", w4: "css", w9: "gsap", w5: "canvas", w11: "three" };
+  const BY_WORLD = { w1: "css", w2: "canvas", w10: "css", w4: "css", w9: "gsap", w5: "canvas", w32: "three", w11: "three" };
   const BY_LESSON = { "svg-draw": "svg", "rive-lottie": "svg", "scroll-motion": "gsap", "gsap-timeline": "gsap", "three-d": "three", "shaders": "three", "pointer-art": "canvas", "flip": "gsap" };
   ST.templateFor = (lesson) => BY_LESSON[lesson.id] || BY_WORLD[lesson.world] || "blank";
 

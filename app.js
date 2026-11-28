@@ -88,7 +88,7 @@
   /* ---------- Paths: shared Base Camp, two branches, one summit ---------- */
   const PATHS = [
     { id: "base", name: "Flight School", tag: "Just the basics you need · recommended first", blurb: "Boxes, events, async JavaScript and React: what you need before you draw.", worlds: ["w1", "w2", "w3"], hue: "var(--c-sun)" },
-    { id: "creative", name: "Creative path", emoji: "🎨", blurb: "Drawing with CSS and SVG, colour, motion, springs, canvas, generative art, 3D and shaders.", worlds: ["w31", "w10", "w4", "w9", "w5", "w11"], hue: "var(--c-pink)", label: "Creative",
+    { id: "creative", name: "Creative path", emoji: "🎨", blurb: "Drawing with CSS and SVG, colour, motion, springs, canvas, generative art, 3D and shaders.", worlds: ["w31", "w10", "w4", "w9", "w5", "w32", "w11"], hue: "var(--c-pink)", label: "Creative",
       ranks: ["Sketcher", "Palette Picker", "Motion Maker", "Spring Tamer", "Canvas Painter", "Shader Sorcerer", "Creative Coder"] },
     { id: "ai", name: "AI path", emoji: "🤖", blurb: "How models work, prompting, structured output, AI-assisted coding, RAG, agents, multimodal, safety and UX for AI features.", worlds: ["w6", "w12", "w25", "w7", "w13", "w14", "w15", "w30"], hue: "var(--c-violet)", label: "AI",
       ranks: ["Token Taster", "Prompt Pilot", "Schema Smith", "Vector Voyager", "Agent Architect", "Guardrail Guardian", "AI Engineer"] },

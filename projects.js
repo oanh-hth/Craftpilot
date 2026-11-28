@@ -36,6 +36,7 @@
     w4: ["lexigrow", "Animate the plant growing with good easing, draw the stem with an SVG line animation, and FLIP the notes list when it reorders."],
     w9: ["lexigrow", "Make the plant an interactive character (springs or Rive) that reacts to right answers, and a harvest timeline with stagger."],
     w5: ["lexigrow", "Canvas weather particles (rain, snow, sun rays) driven by the real Open-Meteo sky in the garden."],
+    w32: ["lexigrow", "A 3D plant pot for Lexigrow's home screen with Three.js: orbit it, and let it sway with time-based motion."],
     w11: ["lexigrow", "A small 3D garden with React Three Fiber: light the plant, give it a soft material and let it sway."],
     w30: ["lexigrow", "Design the AI tutor's UX: example prompts, streaming with Stop, sources from your notes, undo for AI edits, and thumbs-down reports that become eval cases."],
     w6: ["lexigrow", "Call Claude with streaming so “copy to ask someone” becomes “Ask the tutor” for feedback on your practice sentences."],
