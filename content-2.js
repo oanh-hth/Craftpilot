@@ -5,8 +5,8 @@
       intro: "Go beyond CSS transitions. Choreograph timelines, make motion feel physical and build interactive animated characters." },
     { id: "w10", name: "Design Atelier", skill: "Color, type & creative input", hue: "var(--c-rose)", glyph: "palette",
       intro: "Creative developers think like designers. Build palettes with color theory, set type with a scale and turn the pointer into a brush." },
-    { id: "w11", name: "3D & Sound Studio", skill: "Three.js depth, Web Audio, WebGPU", hue: "var(--c-teal)", glyph: "wave",
-      intro: "Build worlds you can see and hear: scene graphs, light and materials, synthesizers and the GPU's raw compute power." },
+    { id: "w11", name: "3D Studio", skill: "Three.js depth, light & WebGPU", hue: "var(--c-teal)", glyph: "wave",
+      intro: "Build 3D worlds: scene graphs, light and materials, and the GPU's raw compute power." },
     { id: "w12", name: "Schema Springs", skill: "Python, structured output, cost", hue: "var(--c-lime)", glyph: "code",
       intro: "The everyday craft of AI engineering: read Python, make models return data your code can trust, and keep cost and speed under control." },
     { id: "w13", name: "Retrieval Reef", skill: "Advanced RAG & MCP", hue: "var(--c-indigo)", glyph: "layers",
@@ -142,21 +142,6 @@
     ],
     mission: { title: "Material board", steps: ["Make a grid of 9 spheres with roughness and metalness from 0 to 1", "Light them with an HDR environment", "Recreate 3 real materials: brushed metal, plastic, ceramic"] },
     links: [["Three.js: MeshStandardMaterial", "https://threejs.org/docs/#api/en/materials/MeshStandardMaterial"], ["LearnOpenGL: Basic lighting", "https://learnopengl.com/Lighting/Basic-Lighting"]]
-  },
-  { id: "web-audio", world: "w11", title: "Web Audio", demo: "synth",
-    blurb: "Make and visualise sound in the browser.",
-    body: [
-      "The Web Audio API is a graph of <b>nodes</b>: sources (oscillators, audio files, the microphone) connect through effects (gain, filters, delay) to the <b>destination</b>, your speakers. Pitch is frequency: A4 is 440Hz and every octave doubles it.",
-      "An <b>AnalyserNode</b> gives you the waveform and frequency spectrum every frame, which is how audio-reactive visuals work. Browsers only allow sound after a user gesture, so create or resume the <code>AudioContext</code> inside a click."
-    ],
-    keys: ["Audio graph: source → effects → destination.", "AnalyserNode feeds audio-reactive visuals.", "Start audio from a user gesture."],
-    hint: "Click Start sound, then play notes with the buttons or keys A–K. Try the waveforms and filter.",
-    quiz: [
-      { q: "A4 is 440Hz. What is A5?", a: ["550Hz", "880Hz", "660Hz"], c: 1, why: "One octave up doubles the frequency." },
-      { q: "Why does audio need a click first?", a: ["Speakers need warming up", "Browsers block autoplaying sound until the user interacts", "AudioContext is slow"], c: 1, why: "It's an autoplay policy." }
-    ],
-    mission: { title: "Audio-reactive visual", steps: ["Load a song with an <audio> element into Web Audio", "Draw its frequency bars on canvas with an AnalyserNode", "Make a shader or particle system react to the bass"] },
-    links: [["MDN: Web Audio API", "https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API"], ["Tone.js", "https://tonejs.github.io/"]]
   },
   { id: "webgpu", world: "w11", title: "WebGPU & Compute", demo: "gpu",
     blurb: "Thousands of tiny workers in parallel.",

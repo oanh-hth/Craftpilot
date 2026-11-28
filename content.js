@@ -1,11 +1,11 @@
 /* Curriculum: worlds and lessons for the Creative Front-end + AI Engineer path. */
 window.WORLDS = [
-  { id: "w1", name: "Layout Lagoon", skill: "HTML & CSS foundations", hue: "var(--c-coral)", glyph: "box",
-    intro: "Every creative site stands on solid structure. Learn how browsers see a page and how boxes find their place." },
-  { id: "w2", name: "Engine Room", skill: "JavaScript & TypeScript", hue: "var(--c-sun)", glyph: "gear",
-    intro: "Look inside the JavaScript engine: how code is scheduled, how events travel and how types keep you safe." },
-  { id: "w3", name: "Component City", skill: "React, design systems, a11y, performance", hue: "var(--c-mint)", glyph: "tree",
-    intro: "Build interfaces like a pro: components that render efficiently, tokens that keep a brand consistent, pages everyone can use." },
+  { id: "w1", name: "Layout Lagoon", skill: "CSS boxes", hue: "var(--c-coral)", glyph: "box",
+    intro: "Every drawing on the web starts as a box. Learn how the browser sizes and spaces boxes before you shape them into art." },
+  { id: "w2", name: "Engine Room", skill: "Events & async JavaScript", hue: "var(--c-sun)", glyph: "gear",
+    intro: "Make your pieces respond: how events travel through the page, and how to wait for things like 3D models and AI answers without freezing it." },
+  { id: "w3", name: "Component City", skill: "React rendering", hue: "var(--c-mint)", glyph: "tree",
+    intro: "Learn how React decides what to draw again. It is the base for the React Three Fiber scenes later in the creative path." },
   { id: "w4", name: "Motion Studio", skill: "Animation & interaction", hue: "var(--c-pink)", glyph: "curve",
     intro: "Motion is how an interface feels. Master timing curves, layout animation, SVG drawing and scroll storytelling." },
   { id: "w5", name: "Pixel Forest", skill: "Creative coding & graphics", hue: "var(--c-sky)", glyph: "spark",
@@ -20,96 +20,6 @@ window.WORLDS = [
 
 window.LESSONS = [
 /* ---------------- World 1 ---------------- */
-{ id: "semantic-html", world: "w1", title: "Semantic HTML", demo: "semantic",
-  blurb: "Choose each tag for what the content is, not how it looks.",
-  body: [
-    "HTML is the skeleton of every web page. Every tag tells the browser two things: <b>how to show</b> the content and <b>what the content is</b>. \"Semantic\" simply means \"having meaning\". A semantic tag describes its job: <code>&lt;nav&gt;</code> says \"this is a menu of links\", <code>&lt;button&gt;</code> says \"you can press this\", <code>&lt;h1&gt;</code> says \"this is the main title\".",
-    "A <code>&lt;div&gt;</code> (or <code>&lt;span&gt;</code>) means nothing at all. It is an empty box. With CSS you can make a div look exactly like a menu or a button, so people who see the screen and use a mouse won't notice any difference. But many readers of your page <b>can't see your CSS</b>: screen readers, keyboards, search engines and browser features like Reader Mode. They only read the tags.",
-    "<b>An everyday comparison.</b> Imagine a supermarket. When every aisle has a sign (Fruit, Bakery, Drinks), you walk straight to the milk. A page built only from divs is a supermarket with no signs: everything is there, but you must walk past every shelf to find what you want. Blind users browse exactly like this. Their screen reader can list the page's \"signs\" (called <b>landmarks</b> and <b>headings</b>) and jump straight to one, but only if you put the signs there.",
-    '<div class="tagtable"><table><thead><tr><th>Tag</th><th>What it means</th><th>How many</th></tr></thead><tbody>'
-    + '<tr><td><code>&lt;header&gt;</code></td><td>The intro area: logo, site name, sometimes the menu</td><td>Usually 1 at the top</td></tr>'
-    + '<tr><td><code>&lt;nav&gt;</code></td><td>A group of links to move around the site</td><td>1 or 2</td></tr>'
-    + '<tr><td><code>&lt;main&gt;</code></td><td>The main content, the reason this page exists</td><td>Exactly 1</td></tr>'
-    + '<tr><td><code>&lt;article&gt;</code></td><td>A piece that makes sense on its own: a blog post, a product card, a comment</td><td>As many as needed</td></tr>'
-    + '<tr><td><code>&lt;section&gt;</code></td><td>A part of the page about one topic, with its own heading</td><td>As many as needed</td></tr>'
-    + '<tr><td><code>&lt;aside&gt;</code></td><td>Side content: an \"about me\" box, related links</td><td>Optional</td></tr>'
-    + '<tr><td><code>&lt;footer&gt;</code></td><td>Closing info: copyright, contact, small links</td><td>Usually 1 at the bottom</td></tr>'
-    + '<tr><td><code>&lt;h1&gt;</code>…<code>&lt;h6&gt;</code></td><td>Headings, like a table of contents</td><td>One h1, then h2, h3… in order</td></tr>'
-    + '<tr><td><code>&lt;a href&gt;</code></td><td>A link: it takes you somewhere else</td><td>—</td></tr>'
-    + '<tr><td><code>&lt;button&gt;</code></td><td>An action on this page: like, open, send</td><td>—</td></tr>'
-    + '</tbody></table></div>',
-    "<b>Who it helps.</b> <b>Screen reader users</b> jump between landmarks and headings instead of listening to the whole page. <b>Keyboard users</b> can reach real links and buttons with the Tab key and press them with Enter or Space, with no extra code from you. <b>Search engines</b> understand which text is the title and which is the main content. <b>You and your team</b> read the code faster: <code>&lt;/nav&gt;</code> is much clearer than the fifth <code>&lt;/div&gt;</code> in a row.",
-    "<b>The simple rule.</b> For every piece of the page, first ask \"what is this?\". Pick the tag that matches the meaning. Then use CSS to make it look the way you want. Use a div only for boxes that exist purely for layout or decoration, like a wrapper that centres things.",
-    '<div class="callout"><span>⚠️</span><div><b>Common mistakes</b><ul>'
-    + '<li>A <code>&lt;div onclick&gt;</code> used as a button. Keyboard users can\'t reach it. Use <code>&lt;button&gt;</code>.</li>'
-    + '<li>Picking <code>&lt;h4&gt;</code> because you want small text. Headings show structure, not size. Use the next level (h2) and set the size in CSS.</li>'
-    + '<li>A link that doesn\'t go anywhere (<code>&lt;a href=\"#\"&gt;</code> that opens a menu). If it does something on the page, it\'s a button.</li>'
-    + '<li>More than one <code>&lt;main&gt;</code>, or no <code>&lt;h1&gt;</code> at all.</li>'
-    + '</ul></div></div>'
-  ],
-  keys: ["Semantic = the tag describes the content's job.", "It looks the same, but screen readers, keyboards and search engines see the difference.", "Ask \"what is this?\" first, pick the tag, then style it with CSS.", "A div is fine for pure layout boxes, never for buttons or links."],
-  hint: "Same page, two kinds of code. Switch between them, click any part of the page, then try the screen reader and keyboard tabs.",
-  quizIntro: "Part A has real bugs that developers ship every day: read the code, spot the problem, pick the fix. Part B reviews the core ideas. Wrong answers explain themselves, so it's fine to guess.",
-  quiz: [
-    { id: "burger", part: "A · Real-world bugs", q: "Keyboard users say they can't open your mobile menu. What's the best fix?",
-      code: '<div class="burger" onclick="toggleMenu()">☰</div>',
-      a: ["Add cursor: pointer in CSS", "<button type=\"button\" aria-label=\"Open menu\" aria-expanded=\"false\">☰</button>", "Add tabindex=\"-1\" to the div"], c: 1,
-      wrong: ["The cursor only changes for mouse users. The div still can't get keyboard focus.", "", "tabindex=\"-1\" removes an element from the Tab order. That makes it worse."],
-      why: "A <button> can be reached with Tab and pressed with Enter or Space. Because it only shows an icon, aria-label gives it a name (\"Open menu, button\" instead of \"☰\"), and aria-expanded tells screen readers whether the menu is open." },
-    { id: "logo-alt", part: "A · Real-world bugs", q: "A screen reader announces your logo as just \"link, image\". How do you fix it?",
-      code: '<a href="/">\n  <img src="logo.svg">\n</a>',
-      a: ["Add title=\"logo\" to the <a>", "Add alt=\"Mai's Studio, home\" to the <img>", "Add alt=\"logo\" to the <img>"], c: 1,
-      wrong: ["Screen readers don't reliably read title, and touch users never see it.", "", "Better than nothing, but \"logo\" doesn't say whose logo or where the link goes."],
-      why: "When an image is the only thing inside a link, its alt text becomes the link's name. Describe the purpose (where it goes), not the picture." },
-    { id: "label", part: "A · Real-world bugs", q: "In your sign-up form, the field name disappears as soon as people type, and the screen reader only says \"edit text\". What's missing?",
-      code: '<input type="email" placeholder="Email">',
-      a: ["A <label> connected to the input with for and id", "A darker placeholder colour", "A <div class=\"label\">Email</div> above the input"], c: 0,
-      wrong: ["", "The placeholder still vanishes when typing starts, and it isn't a real label.", "It looks like a label but isn't connected to the input, so the screen reader still says \"edit text\"."],
-      why: "<label for=\"email\">Email</label> <input id=\"email\" type=\"email\"> gives the field a permanent, announced name. Clicking the label also focuses the input, which makes a bigger tap target on phones." },
-    { id: "card-link", part: "A · Real-world bugs", q: "Product cards are clickable, but Ctrl/Cmd+click doesn't open a new tab and keyboard users can't open them. Fix?",
-      code: '<div class="card" onclick="location.href=\'/product/42\'">\n  <img src="mug.jpg" alt="Blue ceramic mug">\n  <b>Blue mug</b>\n</div>',
-      a: ["Add role=\"link\" to the div", "Use window.open() in the click handler", "Use a real <a href=\"/product/42\"> (for example, around the product name)"], c: 2,
-      wrong: ["The role only changes the announcement. You'd still need tabindex, key handling, and new tabs still won't work.", "That always opens a new window, and keyboards still can't reach the div.", ""],
-      why: "Real links get everything for free: Tab and Enter, open in a new tab, copy link address, the URL preview on hover, and search engines can follow them." },
-    { id: "headings", part: "A · Real-world bugs", q: "On every blog post, a screen reader user jumps to the <h1> and always lands on the site name instead of the post title. What should change?",
-      code: '<header><h1>Mai\'s Studio</h1></header>\n<main>\n  <h2>How I made my first shader</h2>\n</main>',
-      a: ["Make the post title the <h1>; keep the site name as a link or plain text", "Add a second <h1> for the post title", "Make the site name an <h6> so it's less important"], c: 0,
-      wrong: ["", "Two h1s confuse the outline: which one is the page about?", "Headings must not skip levels or be chosen to look small. The site name doesn't need to be a heading at all."],
-      why: "The h1 should say what this page is about, which is the post title. The same <h1> on every page makes all pages look identical to screen readers and search engines." },
-    { id: "pricing", part: "A · Real-world bugs", q: "You need to show a comparison of 3 pricing plans × 6 features (✓ or ✗). Which markup fits?",
-      code: '         Free   Pro   Team\nExport    ✓      ✓     ✓\nSVG       ✗      ✓     ✓\n...',
-      a: ["A CSS grid of <div>s", "A <table> with <th> for plan names and feature names", "Six nested <ul> lists"], c: 1,
-      wrong: ["It looks right, but a screen reader hears a soup of ✓ and ✗ with no idea which plan or feature each one belongs to.", "", "Lists can't express rows and columns at the same time."],
-      why: "This is tabular data, so a <table> is the semantic choice. With <th> headers, a screen reader says \"Pro, SVG, ✓\" for each cell. (Rule of thumb: never use tables for layout, always use them for data.)" },
-    { id: "skip", part: "A · Real-world bugs", q: "Your site has a big menu. Keyboard users must press Tab 40 times on every page before reaching the content. What's the standard fix?",
-      code: '<header> …40 links… </header>\n<main> …content… </main>',
-      a: ["Hide the menu on small screens", "Add tabindex=\"-1\" to all menu links", "Add a \"Skip to main content\" link first, pointing to <main id=\"main\">"], c: 2,
-      wrong: ["Keyboard users are often on desktop, and the menu is still there.", "Then keyboard users could never use the menu at all.", ""],
-      why: "<a href=\"#main\" class=\"skip-link\">Skip to main content</a> is the first thing Tab reaches. It can be visually hidden until it gets focus. One Enter and they're in the content." },
-    { id: "meaning", part: "B · Quick review", q: "What does \"semantic\" HTML mean?",
-      a: ["HTML that loads faster", "Choosing tags that describe what the content is", "HTML with nice-looking styles"], c: 1,
-      wrong: ["Speed comes from other things, like smaller files and images.", "", "Looks come from CSS. Semantic HTML is about meaning, not looks."],
-      why: "Semantic means \"having meaning\". The tag tells browsers, screen readers and search engines what each part of the page is." },
-    { id: "main", part: "B · Quick review", q: "Which element should wrap the primary content of a page?",
-      a: ["<section id=\"main\">", "<main>", "<div class=\"main\">"], c: 1,
-      wrong: ["A section is a themed part of a page, not the main landmark.", "", "The class name means nothing to the browser."],
-      why: "<main> creates the main landmark that users can jump to. There should be exactly one per page." },
-    { id: "h2", part: "B · Quick review", q: "Under your <h1>, you want a smaller heading. Which tag?",
-      a: ["<h4>, because it's smaller", "<h2>, then set its size with CSS", "<p><b>…</b></p>"], c: 1,
-      wrong: ["Skipping from h1 to h4 breaks the outline. Heading levels describe structure, not size.", "", "Bold text isn't a heading, so screen reader users can't jump to it."],
-      why: "Heading levels describe structure, in order: h1, then h2, then h3. Size is a CSS job." },
-    { id: "link-btn", part: "B · Quick review", q: "A \"Like\" heart that doesn't leave the page should be…",
-      a: ["<a href=\"#\">", "<button>", "<div onclick>"], c: 1,
-      wrong: ["A link should take you somewhere. href=\"#\" just jumps to the top of the page.", "", "Not focusable, no keyboard support, not announced as a button."],
-      why: "Links go somewhere; buttons do something here. Rule: if it changes the URL, it's a link; if not, it's a button." },
-    { id: "ok-div", part: "B · Quick review", q: "When is a plain <div> the right choice?",
-      a: ["For a box that only exists for layout, like a wrapper that centres content", "For a clickable card", "For the site's menu"], c: 0,
-      wrong: ["", "Clickable things need <a> or <button>.", "A menu of links is a <nav>."],
-      why: "Divs are fine, and even recommended, when a box has no meaning of its own and exists only for styling or layout." }
-  ],
-  mission: { title: "Rebuild a landing page skeleton", steps: ["Pick a website you like and sketch its regions on paper: header, nav, main, articles, aside, footer", "Write its HTML using only semantic tags (no CSS yet) and check it reads well in the browser with no styling", "Open DevTools → Elements → Accessibility and look at the accessibility tree", "Navigate your page using only the keyboard: Tab, Shift+Tab, Enter and Space"] },
-  links: [["MDN: HTML elements reference", "https://developer.mozilla.org/en-US/docs/Web/HTML/Element"], ["web.dev: Learn HTML", "https://web.dev/learn/html"], ["web.dev: Semantic HTML", "https://web.dev/learn/html/semantic-html"]]
-},
 { id: "box-model", world: "w1", title: "The Box Model", demo: "boxmodel",
   blurb: "Every element is a box made of content, padding, border and margin.",
   body: [
@@ -196,52 +106,7 @@ window.LESSONS = [
   mission: { title: "Spacing detective", steps: ["Add the border-box reset to a project and see what changes", "Open 3 sites you like and read their box model diagrams in DevTools (Computed tab)", "Recreate one card: padding inside, gap between cards, no margin on the last item", "Make one margin-collapse bug on purpose, then fix it with padding or gap"] },
   links: [["MDN: The box model", "https://developer.mozilla.org/en-US/docs/Learn/CSS/Building_blocks/The_box_model"], ["MDN: Mastering margin collapsing", "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_box_model/Mastering_margin_collapsing"], ["web.dev: Box model", "https://web.dev/learn/css/box-model"]]
 },
-{ id: "flexbox", world: "w1", title: "Flexbox", demo: "flex",
-  blurb: "Line things up in one direction and share the space.",
-  body: [
-    "Flexbox arranges children along one <b>main axis</b> (a row or a column). <code>justify-content</code> distributes items along the main axis; <code>align-items</code> positions them on the <b>cross axis</b>.",
-    "Use <code>gap</code> for spacing between items instead of margins. Items can grow and shrink with <code>flex: 1</code>. Flexbox is the right tool for toolbars, navbars, button rows and centering."
-  ],
-  keys: ["One dimension at a time: a row or a column.", "justify = main axis, align = cross axis.", "gap beats margins for spacing siblings."],
-  hint: "Change the properties. Items animate to their new place with the FLIP technique you'll learn in Motion Studio.",
-  quiz: [
-    { q: "With flex-direction: column, which property moves items vertically?", a: ["align-items", "justify-content", "vertical-align"], c: 1, why: "In a column the main axis is vertical, and justify-content works on the main axis." },
-    { q: "The simplest way to center one child both ways?", a: ["display:flex; justify-content:center; align-items:center", "margin: 50%", "text-align: center"], c: 0, why: "Center on both axes. place-items: center on a grid also works." }
-  ],
-  mission: { title: "Navbar challenge", steps: ["Build a responsive navbar: logo left, links right", "Make the links wrap under the logo on a phone", "Play 10 levels of Flexbox Froggy"] },
-  links: [["CSS-Tricks: A complete guide to Flexbox", "https://css-tricks.com/snippets/css/a-guide-to-flexbox/"], ["Flexbox Froggy", "https://flexboxfroggy.com/"]]
-},
-{ id: "css-grid", world: "w1", title: "CSS Grid", demo: "grid",
-  blurb: "Design in two dimensions with named areas.",
-  body: [
-    "Grid controls rows <b>and</b> columns at the same time. Define tracks with <code>grid-template-columns</code> and units like <code>fr</code> (a fraction of the free space), then place items by line numbers or by <b>named areas</b>.",
-    "<code>grid-template-areas</code> lets you draw your layout as ASCII art. Change the art inside a media query and the whole page rearranges without touching the HTML. <code>repeat(auto-fill, minmax(160px, 1fr))</code> gives a responsive gallery in one line."
-  ],
-  keys: ["Grid is for 2D page layout, flex for 1D components.", "fr shares free space.", "Named areas make layouts readable and easy to change."],
-  hint: "Pick a layout preset. The same five elements rearrange just by changing grid-template-areas.",
-  quiz: [
-    { q: "grid-template-columns: 1fr 2fr in a 300px container. How wide is the second column?", a: ["100px", "200px", "150px"], c: 1, why: "3 fractions in total, 300 / 3 = 100px each, so 2fr = 200px." },
-    { q: "Which line creates a responsive card gallery with no media queries?", a: ["grid-template-columns: repeat(auto-fill, minmax(160px, 1fr))", "grid-auto-flow: dense", "display: inline-grid"], c: 0, why: "auto-fill makes as many columns as fit, each at least 160px wide." }
-  ],
-  mission: { title: "Magazine layout", steps: ["Build a magazine-style article page with grid-template-areas", "Rearrange it to a single column under 600px", "Add an auto-fill photo gallery"] },
-  links: [["CSS-Tricks: A complete guide to Grid", "https://css-tricks.com/snippets/css/complete-guide-grid/"], ["Grid Garden", "https://cssgridgarden.com/"]]
-},
 /* ---------------- World 2 ---------------- */
-{ id: "event-loop", world: "w2", title: "The Event Loop", demo: "eventloop",
-  blurb: "Why setTimeout(…, 0) runs after a Promise.",
-  body: [
-    "JavaScript runs on <b>one thread</b> with one <b>call stack</b>. Slow things (timers, network, user input) are handed to the browser's Web APIs. When they finish, their callbacks wait in a queue.",
-    "The <b>event loop</b> only takes a new task when the stack is empty. Before each new task it runs <b>every microtask</b> (Promise callbacks, <code>queueMicrotask</code>). That's why Promise callbacks beat timers, and why a long loop freezes the page: nothing else can run until the stack clears."
-  ],
-  keys: ["One call stack, one thing at a time.", "Microtasks (promises) drain before the next task (timers, events).", "Long tasks block rendering and input."],
-  hint: "Step through the code and watch each callback move between the boxes.",
-  quiz: [
-    { q: "What does this print? console.log(1); setTimeout(()=>console.log(2)); Promise.resolve().then(()=>console.log(3)); console.log(4)", a: ["1 2 3 4", "1 4 3 2", "1 4 2 3"], c: 1, why: "Sync code first (1, 4), then microtasks (3), then the timer task (2)." },
-    { q: "Why does a heavy for-loop freeze animations?", a: ["It uses too much memory", "The stack never empties, so the browser can't render or handle events", "Animations run on the same timer"], c: 1, why: "Rendering waits for the current task to finish." }
-  ],
-  mission: { title: "Predict and prove", steps: ["Write 5 snippets mixing setTimeout, Promise and await", "Predict each output on paper, then run them", "Try them in Loupe (link below) to watch the loop"] },
-  links: [["Jake Archibald: In the loop (video)", "https://www.youtube.com/watch?v=cCOL7MC4Pl0"], ["MDN: Event loop", "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Event_loop"]]
-},
 { id: "dom-events", world: "w2", title: "Events & Bubbling", demo: "bubbling",
   blurb: "A click travels down the tree and back up again.",
   body: [
@@ -272,21 +137,6 @@ window.LESSONS = [
   mission: { title: "Dashboard loader", steps: ["Fetch 3 public APIs (e.g. a joke, the weather, a quote) with Promise.all", "Show a skeleton while loading", "Show a friendly error when one fails, using allSettled"] },
   links: [["javascript.info: Promises, async/await", "https://javascript.info/async"]]
 },
-{ id: "typescript", world: "w2", title: "TypeScript Shapes", demo: "types",
-  blurb: "Types are shapes; values must fit the hole.",
-  body: [
-    "TypeScript checks your code before it runs. A <code>type</code> or <code>interface</code> describes a <b>shape</b>, and every value you use there must fit it: the right properties with the right types.",
-    "TypeScript is <b>structural</b>: it doesn't care what a value is called, only whether its shape fits. Optional properties use <code>?</code>. In AI work you'll type API responses and tool inputs so mistakes show up in your editor instead of in production."
-  ],
-  keys: ["Types describe shapes, checked at compile time.", "Structural typing: if it fits, it's accepted.", "Type your API data at the boundaries."],
-  hint: "Drop each value into the User slot and read the compiler's verdict.",
-  quiz: [
-    { q: "type P = { x: number; label?: string }. Which value is valid?", a: ["{ x: \"3\" }", "{ x: 3 }", "{ label: \"a\" }"], c: 1, why: "x must be a number and is required; label is optional." },
-    { q: "When does TypeScript catch type errors?", a: ["While the code runs in the browser", "When you compile or edit the code", "Only in tests"], c: 1, why: "Types are erased at runtime; checking happens in your editor and build." }
-  ],
-  mission: { title: "Type an API", steps: ["Pick a public JSON API and write types for its response", "Write a fetch helper that returns that type", "Turn on strict mode and fix every error"] },
-  links: [["TypeScript Handbook", "https://www.typescriptlang.org/docs/handbook/intro.html"], ["Total TypeScript (free tutorials)", "https://www.totaltypescript.com/tutorials"]]
-},
 /* ---------------- World 3 ---------------- */
 { id: "react-render", world: "w3", title: "React Rendering", demo: "react",
   blurb: "State changes re-render a component and its children.",
@@ -302,51 +152,6 @@ window.LESSONS = [
   ],
   mission: { title: "Profile a real app", steps: ["Build a small React app with a counter and a long list", "Record a session in the React DevTools Profiler", "Fix one unnecessary render and record again"] },
   links: [["react.dev: Render and commit", "https://react.dev/learn/render-and-commit"], ["react.dev: memo", "https://react.dev/reference/react/memo"]]
-},
-{ id: "design-tokens", world: "w3", title: "Design Tokens", demo: "tokens",
-  blurb: "Name your design decisions once, use them everywhere.",
-  body: [
-    "A <b>design system</b> is a shared language of decisions and components. Its smallest pieces are <b>design tokens</b>: named values for color, spacing, radius, type and motion.",
-    "Tokens come in tiers. <b>Primitive</b> tokens are raw values (<code>blue-500</code>). <b>Semantic</b> tokens say what they're for (<code>color.action.primary</code>). <b>Component</b> tokens bind them to a part (<code>button.bg</code>). Change one primitive and every button, link and chip updates; swap the semantic layer and you have dark mode."
-  ],
-  keys: ["Tokens: primitive → semantic → component.", "Components read semantic tokens, never raw hex.", "Themes swap token values, not components."],
-  hint: "Change the brand hue, radius, density and mode. Every component updates from the same tokens.",
-  quiz: [
-    { q: "Which token name is semantic?", a: ["blue-500", "color.text.danger", "#E5484D"], c: 1, why: "It names the purpose, not the value." },
-    { q: "The best way to add dark mode in a token-based system?", a: ["Write dark styles for every component", "Remap semantic tokens to different primitives", "Invert colors with a CSS filter"], c: 1, why: "Components stay untouched; only the token values change." }
-  ],
-  mission: { title: "Your mini design system", steps: ["Define 12 tokens as CSS custom properties: colors, spacing, radius", "Build Button, Input and Card using only those tokens", "Add a dark theme by remapping semantic tokens"] },
-  links: [["Design Tokens Community Group", "https://www.designtokens.org/"], ["Brad Frost: Atomic Design", "https://atomicdesign.bradfrost.com/"]]
-},
-{ id: "accessibility", world: "w3", title: "Accessible Color", demo: "contrast",
-  blurb: "If people can't read it, it doesn't matter how it looks.",
-  body: [
-    "Accessibility means everyone can perceive and use your work: people with low vision, color blindness, motor or cognitive differences, and anyone using a phone in bright sun.",
-    "WCAG asks for a <b>contrast ratio</b> of at least <b>4.5:1</b> for normal text and <b>3:1</b> for large text and UI parts. Creative work adds one more rule: respect <code>prefers-reduced-motion</code> and tone down big animations for people who get motion sickness."
-  ],
-  keys: ["4.5:1 for body text, 3:1 for large text.", "Never use color alone to show meaning.", "Honor prefers-reduced-motion."],
-  hint: "Pick colors and watch the contrast gauge. Find a pair that passes AA.",
-  quiz: [
-    { q: "Minimum WCAG AA contrast for normal body text?", a: ["3:1", "4.5:1", "7:1"], c: 1, why: "7:1 is the stricter AAA level." },
-    { q: "A user has turned on reduced motion. Your hero animation should…", a: ["Play anyway", "Be replaced with a gentle fade or a static state", "Play twice as fast"], c: 1, why: "Use @media (prefers-reduced-motion: reduce) to soften it." }
-  ],
-  mission: { title: "Accessibility pass", steps: ["Run Lighthouse's accessibility audit on one of your pages", "Fix every contrast and label issue", "Add a prefers-reduced-motion fallback to your animations"] },
-  links: [["web.dev: Learn Accessibility", "https://web.dev/learn/accessibility"], ["WebAIM contrast checker", "https://webaim.org/resources/contrastchecker/"]]
-},
-{ id: "web-vitals", world: "w3", title: "Core Web Vitals", demo: "vitals",
-  blurb: "Fast to show, stable to read, quick to respond.",
-  body: [
-    "Google's <b>Core Web Vitals</b> measure how a page feels. <b>LCP</b> (Largest Contentful Paint) is when the main content appears; good is under 2.5s. <b>CLS</b> (Cumulative Layout Shift) is how much things jump around; good is under 0.1. <b>INP</b> (Interaction to Next Paint) is how quickly the page responds to taps; good is under 200ms.",
-    "Creative sites are often heavy, so this matters more for you: preload the hero image, reserve space for late content with <code>aspect-ratio</code>, and break long JavaScript tasks into smaller pieces."
-  ],
-  keys: ["LCP < 2.5s, CLS < 0.1, INP < 200ms.", "Reserve space so nothing jumps.", "Split long tasks to stay responsive."],
-  hint: "Play the page load, then turn on each fix and play it again.",
-  quiz: [
-    { q: "An ad loads late and pushes the article down. Which metric suffers?", a: ["LCP", "CLS", "INP"], c: 1, why: "Unexpected movement is layout shift." },
-    { q: "Best fix for a slow hero image?", a: ["Lazy-load it", "Preload it and serve a modern, right-sized format", "Hide it until scroll"], c: 1, why: "Never lazy-load the LCP image; load it as early as possible." }
-  ],
-  mission: { title: "Speed run", steps: ["Measure a page of yours with PageSpeed Insights", "Fix the worst metric", "Write down the before and after numbers"] },
-  links: [["web.dev: Web Vitals", "https://web.dev/articles/vitals"]]
 },
 /* ---------------- World 4 ---------------- */
 { id: "easing", world: "w4", title: "Easing Curves", demo: "easing",
@@ -596,13 +401,13 @@ window.LESSONS = [
 { id: "cap-portfolio", world: "w8", title: "Living Portfolio", type: "project",
   blurb: "A portfolio site that is itself a creative coding piece.",
   body: ["Your portfolio is your best project. Make the site itself show your skills: a generative or shader hero, smooth layout transitions, scroll storytelling, and a perfect accessibility and performance score."],
-  uses: ["Grid & Flexbox", "Design tokens", "Shaders or particles", "FLIP & scroll motion", "Core Web Vitals"],
+  uses: ["The box model", "Colour & type", "Shaders or particles", "FLIP & scroll motion", "SVG line drawing"],
   steps: ["Design tokens and a tiny component set in Figma", "Build with a modern framework (Next.js, Astro or SvelteKit)", "Generative or shader hero with a reduced-motion fallback", "Project case studies with scroll storytelling", "Lighthouse: 95+ on performance and accessibility", "Deploy on Vercel or Netlify with your own domain"]
 },
 { id: "cap-moodboard", world: "w8", title: "AI Moodboard Maker", type: "project",
   blurb: "Type a mood, get a palette, type pairing and a generative poster.",
   body: ["A creative AI tool: the user describes a brand or mood, a model returns structured design tokens (colors, fonts, adjectives) as JSON, and your front-end renders a live moodboard and a generative poster from them."],
-  uses: ["Prompting with structured output", "Streaming", "Design tokens", "Canvas / generative art", "Accessible contrast"],
+  uses: ["Prompting with structured output", "Streaming", "Colour theory", "Canvas / generative art", "Setting expectations for AI"],
   steps: ["Server route that calls the Claude API and returns JSON tokens", "Validate the JSON with a TypeScript type or zod schema", "Render palette, type pairing and components from the tokens", "Generate a poster on canvas seeded by the mood", "Check every color pair for 4.5:1 contrast and fix automatically", "Export the board as PNG"]
 },
 { id: "cap-docbot", world: "w8", title: "Docs Chat with Sources", type: "project",

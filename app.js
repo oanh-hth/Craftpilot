@@ -87,29 +87,24 @@
 
   /* ---------- Paths: shared Base Camp, two branches, one summit ---------- */
   const PATHS = [
-    { id: "base", name: "Flight School", tag: "Shared foundations, by hand · recommended first", blurb: "HTML and CSS, JavaScript and TypeScript, React, design tokens, accessibility and performance.", worlds: ["w1", "w2", "w3"], hue: "var(--c-sun)" },
-    { id: "creative", name: "Creative path", emoji: "🎨", blurb: "Design, motion, creative coding, 3D and sound.", worlds: ["w10", "w4", "w9", "w5", "w11"], hue: "var(--c-pink)", label: "Creative",
+    { id: "base", name: "Flight School", tag: "Just the basics you need · recommended first", blurb: "Boxes, events, async JavaScript and React: what you need before you draw.", worlds: ["w1", "w2", "w3"], hue: "var(--c-sun)" },
+    { id: "creative", name: "Creative path", emoji: "🎨", blurb: "Colour, motion, SVG, springs, canvas, generative art, 3D and shaders.", worlds: ["w10", "w4", "w9", "w5", "w11"], hue: "var(--c-pink)", label: "Creative",
       ranks: ["Sketcher", "Palette Picker", "Motion Maker", "Spring Tamer", "Canvas Painter", "Shader Sorcerer", "Creative Coder"] },
-    { id: "ux", name: "UX path", emoji: "🧭", blurb: "How products work for people: research and flows, heuristics and UX laws, UX writing, forms and navigation, UX metrics and A/B tests, and UX for AI features.", worlds: ["w16", "w26", "w27", "w28", "w29", "w30"], hue: "var(--c-indigo)", label: "UX",
-      ranks: ["Observer", "Interviewer", "Flow Mapper", "Heuristic Hunter", "Word Smith", "Metric Minder", "UX Lead"] },
-    { id: "design", name: "UI design path", emoji: "🖌️", blurb: "Visual interface design: hierarchy and grids, type and colour systems, states, components, prototypes and handoff, then design systems in code.", worlds: ["w17", "w18", "w19", "w20"], hue: "var(--c-teal)", label: "UI design",
-      ranks: ["Doodler", "Wireframer", "Layout Lover", "Pixel Polisher", "System Builder", "Prototype Pro", "Product Designer"] },
-    { id: "arch", name: "Architecture path", emoji: "🏛️", blurb: "How real front-end apps are built: rendering strategies, state and caching, structure, testing, CI/CD and security.", worlds: ["w21", "w22", "w23", "w24"], hue: "var(--c-orange)", label: "Architecture",
-      ranks: ["Scaffolder", "Router", "State Keeper", "Pattern Picker", "System Thinker", "Quality Guardian", "Front-end Architect"] },
-    { id: "ai", name: "AI path", emoji: "🤖", blurb: "How models work, prompting, structured output, RAG, agents, multimodal and safety.", worlds: ["w6", "w12", "w25", "w7", "w13", "w14", "w15"], hue: "var(--c-violet)", label: "AI",
+    { id: "ai", name: "AI path", emoji: "🤖", blurb: "How models work, prompting, structured output, AI-assisted coding, RAG, agents, multimodal, safety and UX for AI features.", worlds: ["w6", "w12", "w25", "w7", "w13", "w14", "w15", "w30"], hue: "var(--c-violet)", label: "AI",
       ranks: ["Token Taster", "Prompt Pilot", "Schema Smith", "Vector Voyager", "Agent Architect", "Guardrail Guardian", "AI Engineer"] },
     { id: "summit", name: "Portfolio Peak", tag: "Capstones that combine the paths", blurb: "Projects that combine everything you learned across the paths.", worlds: ["w8"], hue: "var(--c-gold)" }
   ];
   const pathIcon = (p) => p.emoji || (p.id === "base" ? V().base : V().summit);
   const pathOfWorld = (wid) => PATHS.find((p) => p.worlds.includes(wid));
-  const CAP_MIX = { "cap-portfolio": "🎨🎨🎨 · 🖌️🖌️ · 🤖", "cap-moodboard": "🎨🎨 · 🖌️ · 🤖🤖", "cap-docbot": "🎨 · 🖌️ · 🤖🤖🤖", "cap-agent": "🎨🎨 · 🤖🤖🤖", "cap-redesign": "🖌️🖌️🖌️ · 🎨", "cap-design-system": "🖌️🖌️ · 🏛️🏛️", "cap-architecture": "🏛️🏛️🏛️ · 🤖", "cap-ux": "🧭🧭🧭 · 🖌️ · 🤖" };
+  const CAP_MIX = { "cap-portfolio": "🎨🎨🎨 · 🤖", "cap-moodboard": "🎨🎨 · 🤖🤖", "cap-docbot": "🎨 · 🤖🤖🤖", "cap-agent": "🎨🎨 · 🤖🤖🤖" };
 
   /* ---------- State ---------- */
   const KEY = "pixel-to-prompt-v1";
-  const fresh = () => ({ learn: {}, quiz: {}, steps: {}, days: [], builds: {}, code: {}, notes: {} });
+  const fresh = () => ({ learn: {}, quiz: {}, steps: {}, days: [], notes: {}, studio: { pieces: {} } });
   let S = fresh();
   try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) { /* storage unavailable */ }
-  ["builds", "code", "notes"].forEach((k) => { if (!S[k]) S[k] = {}; });
+  if (!S.notes) S.notes = {};
+  if (!S.studio || !S.studio.pieces) S.studio = { pieces: {} };
   let cloud = null, saveT = null;
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
@@ -121,8 +116,8 @@
     Object.assign(S.steps, o.steps || {});
     for (const k in o.quiz || {}) if (S.quiz[k] !== "first") S.quiz[k] = o.quiz[k];
     S.days = [...new Set([...(S.days || []), ...(o.days || [])])].sort();
-    Object.assign(S.builds, o.builds || {});
-    for (const k in o.code || {}) if (!S.code[k] || (o.code[k].t || 0) > (S.code[k].t || 0)) S.code[k] = o.code[k];
+    const op = (o.studio && o.studio.pieces) || {};
+    for (const k in op) if (!S.studio.pieces[k] || (op[k].t || 0) > (S.studio.pieces[k].t || 0)) S.studio.pieces[k] = op[k];
     for (const k in o.notes || {}) if (!S.notes[k] || (o.notes[k].t || 0) > (S.notes[k].t || 0)) S.notes[k] = o.notes[k];
   }
   async function initCloud() {
@@ -145,8 +140,8 @@
     let x = S.learn[l.id] ? 20 : 0;
     l.quiz.forEach((q, i) => { const v = S.quiz[qKey(l, q, i)]; if (v === "first") x += 15; else if (v === "later") x += 5; });
     l.mission.steps.forEach((_, i) => { if (S.steps[l.id + ":" + i]) x += 10; });
-    const B = window.BUILDS && window.BUILDS[l.id];
-    if (B) B.samples.forEach((s) => { if (S.builds[l.id + ":" + s.id]) x += 30; });
+    const sp = S.studio.pieces["lesson:" + l.id];
+    if (sp && sp.gallery) x += 20;
     return x;
   }
   function stars(l) {
@@ -465,7 +460,7 @@
         <div>
           <span class="eyebrow">${V().eyebrow} · ${done} of ${L.length} stops cleared</span>
           <h1>Learn it by hand. <em>Fly it with AI.</em></h1>
-          <p class="hero-lede">Craft the fundamentals yourself at Flight School, then grow your creative, UX, UI design, architecture and AI skills side by side, and learn to pilot AI to build real products. All five paths land at Portfolio Peak.</p>
+          <p class="hero-lede">Learn just the basics at Flight School, then learn to draw anything with CSS, SVG, canvas and Three.js, bring it to life with animation, and learn to pilot AI. Both paths land at Portfolio Peak, and everything you make goes in your Studio.</p>
           <div class="hero-actions">
             <a class="btn primary" href="#${cur.id}">${xp ? "Continue" : "Start"}: ${esc(cur.title)} →</a>
             <a class="btn wide-only" href="#journey">Logbook</a>
@@ -555,6 +550,7 @@
       : { school: [80, 180, 280], b0: 400, b1: 1010, peak: 1115, lanes: [115, 285, 455, 625, 795], mid: 455, start: 0 };
     const P = (along, across) => (portrait ? [across, along] : [along, across]);
     const base = PATHS.find((x) => x.id === "base"), top = PATHS.find((x) => x.id === "summit"), branches = PATHS.filter((x) => x.ranks);
+    if (branches.length === 2) G.lanes = [G.mid - 230, G.mid + 230];
     const nodes = {};
     base.worlds.forEach((wid, i) => { nodes[wid] = { pth: base, pt: P(G.school[i], G.mid + wob * (i % 2 ? -46 : 46)) }; });
     branches.forEach((pth, li) => {
@@ -614,7 +610,7 @@
     const clouds = [[.18, .08], [.55, .04], [.82, .2], [.35, .92], [.7, .86]].map(([cx, cy], i) => `<g class="fm-cloud" style="animation-delay:${-i * 7}s"><path transform="translate(${cx * VW} ${cy * VH}) scale(2.2)" d="M6 17h12a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6-1.4A4.2 4.2 0 0 0 6 17z" fill="#FFFFFF" stroke="var(--border)" stroke-width=".6" opacity=".9"/></g>`).join("");
     const waves = Array.from({ length: 26 }, (_, i) => { const x = ((i * 137) % 100) / 100 * VW, y = ((i * 61) % 100) / 100 * VH; return `<path d="M${x} ${y} q6 -5 12 0 t12 0" class="fm-wave"/>`; }).join("");
     const wrap = h("section", { class: "fmap" });
-    wrap.innerHTML = `<div class="fmap-head"><div><span class="eyebrow">Flight map</span><h2>Your route to Portfolio Peak</h2><p class="muted">Take off from Flight School, fly the five routes over the island worlds, and land at Portfolio Peak. Tap an island to fly there.</p></div>
+    wrap.innerHTML = `<div class="fmap-head"><div><span class="eyebrow">Flight map</span><h2>Your route to Portfolio Peak</h2><p class="muted">Take off from Flight School, fly the two routes over the island worlds, and land at Portfolio Peak. Tap an island to fly there.</p></div>
         <a class="btn primary" href="#${cur.id}">Next waypoint: ${esc(cur.title)} →</a></div>
       <div class="fmap-sea"><svg viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Flight map of all worlds">${waves}${clouds}${runway}<g>${routes}</g>${signs}${schoolSign}${isles}${peak}${plane}</svg></div>
       <div class="fmap-legend"><span><i class="lg-done"></i>Flown</span><span><i class="lg-todo"></i>Still to fly</span><span>🚩 World complete</span><span>✈️ Your next waypoint</span></div>`;
@@ -785,7 +781,7 @@
     root.innerHTML = "";
     const wrap = h("div", { class: "wrap", style: `--wc:${w.hue}` });
     const isProj = l.type === "project";
-    let activeTab = 0, mountHangar = null;
+    let activeTab = 0, mountStudio = null;
     wrap.innerHTML = `
       <header class="lesson-top">
         <div class="crumbs"><a class="btn sm" href="#">← Map</a><span class="eyebrow">World ${W.indexOf(w) + 1} · ${esc(w.name)} · Stop ${lessonsIn(w.id).indexOf(l) + 1} of ${lessonsIn(w.id).length}</span></div>
@@ -865,11 +861,11 @@
       const ac = applyCard(l.world);
       if (ac) { ac.style.marginTop = "18px"; mis.insertBefore(ac, mis.querySelector("p.eyebrow")); }
       wrap.append(mis);
-      if (window.BUILDS && window.BUILDS[l.id] && window.BuildLab) {
-        const host = h("div", { class: "bl" });
+      if (window.Studio) {
+        const host = h("div", { class: "bl st-lesson" });
         mis.insertBefore(host, mis.querySelector("p.muted"));
         mis.querySelector("p.muted").outerHTML = '<p class="eyebrow" style="margin-top:22px">More practice in your own project</p><p class="muted" style="margin-top:6px">Tick each one when it\'s done · 10 XP each.</p>';
-        mountHangar = () => { mountHangar = null; try { window._blCleanup = window.BuildLab.mount(host, l); } catch (e) { host.textContent = "The Hangar couldn't start in this browser."; console.error(e); } };
+        mountStudio = () => { mountStudio = null; try { window._studioCleanup = window.Studio.mountLesson(host, l, { onAward: () => paintPills() }); } catch (e) { host.textContent = "The Studio couldn't start in this browser."; console.error(e); } };
       }
     }
 
@@ -928,7 +924,7 @@
       if (isProj) return;
       activeTab = i;
       ["p-learn", "p-quiz", "p-mission"].forEach((id, k) => { const el = document.getElementById(id); if (el) el.hidden = k !== i; });
-      if (i === 2 && mountHangar) mountHangar();
+      if (i === 2 && mountStudio) mountStudio();
       paintPills();
       if (scroll) { const head = $(".lesson-top"); if (head) { const top = head.getBoundingClientRect().bottom + window.scrollY - 70; if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top), behavior: reduce() ? "auto" : "smooth" }); } }
     }
@@ -1042,13 +1038,12 @@
     const note = (l) => S.notes[l.id] || {};
     const deep = (l) => !!l.quizIntro;
     const qDone = (l) => l.type === "project" ? 0 : l.quiz.filter((q, i) => S.quiz[qKey(l, q, i)]).length;
-    const B = (l) => (window.BUILDS && window.BUILDS[l.id] ? window.BUILDS[l.id].samples : []);
-    const bDone = (l) => B(l).filter((s) => S.builds[l.id + ":" + s.id]).length;
+    const sp = (l) => S.studio.pieces["lesson:" + l.id];
     const mSteps = (l) => (l.type === "project" ? l.steps : l.mission.steps);
     const mDone = (l) => mSteps(l).filter((_, i) => S.steps[l.id + ":" + i]).length;
     const learned = lessons.filter((l) => S.learn[l.id]).length;
     const quizzes = lessons.filter((l) => qDone(l) === l.quiz.length).length;
-    const totalB = lessons.reduce((a, l) => a + B(l).length, 0), doneB = lessons.reduce((a, l) => a + bDone(l), 0);
+    const pieces = window.Studio ? window.Studio.galleryCount() : 0;
     const isFlagged = (l) => !!note(l).needs || (note(l).flags || []).length > 0;
     const tested = L.filter((l) => note(l).tested).length, flagged = L.filter(isFlagged), upgraded = L.filter(deep).length;
     const cur = currentLesson(), nextTest = L.find((l) => !note(l).tested);
@@ -1073,7 +1068,7 @@
         <div class="statgrid">
           <div class="stat"><b>${learned}<small class="muted" style="font-size:.9rem"> / ${lessons.length}</small></b><span>Lessons learned</span></div>
           <div class="stat"><b>${quizzes}<small class="muted" style="font-size:.9rem"> / ${lessons.length}</small></b><span>Quizzes finished</span></div>
-          <div class="stat"><b>${doneB}<small class="muted" style="font-size:.9rem"> / ${totalB}</small></b><span>Hangar builds</span></div>
+          <div class="stat"><b>${pieces}</b><span><a href="#studio">Studio pieces</a></span></div>
           <div class="stat"><b>${tested}<small class="muted" style="font-size:.9rem"> / ${L.length}</small></b><span>Stops tested</span></div>
           <div class="stat"><b>${flagged.length}</b><span>Flagged to upgrade</span></div>
           <div class="stat"><b>${upgraded}<small class="muted" style="font-size:.9rem"> / ${lessons.length}</small></b><span>Lessons upgraded</span></div>
@@ -1099,12 +1094,12 @@
       if (!rows.length) return;
       const done = lessonsIn(w.id).filter(lessonDone).length, all = lessonsIn(w.id).length;
       host.insertAdjacentHTML("beforeend", `<div class="jy-world"><h3><i style="background:${w.hue}"></i>${esc(w.name)} <span class="muted tabnum" style="font:600 .85rem var(--f-body)">${done}/${all} complete</span></h3>
-        <div class="tagtable"><table class="jy-table"><thead><tr><th>Stop</th><th>Learn</th><th>Quiz</th><th>Hangar</th><th>Mission</th><th>Tested</th><th>Clarity</th><th>Upgrade</th><th>Notes</th></tr></thead><tbody>${rows.map((l) => {
-          const n = note(l), proj = l.type === "project", qd = qDone(l), bt = B(l).length, bd = bDone(l), md = mDone(l), mt = mSteps(l).length;
+        <div class="tagtable"><table class="jy-table"><thead><tr><th>Stop</th><th>Learn</th><th>Quiz</th><th>Studio</th><th>Mission</th><th>Tested</th><th>Clarity</th><th>Upgrade</th><th>Notes</th></tr></thead><tbody>${rows.map((l) => {
+          const n = note(l), proj = l.type === "project", qd = qDone(l), pc = sp(l), md = mDone(l), mt = mSteps(l).length;
           return `<tr><td><a href="#${l.id}">${esc(l.title)}</a></td>
             <td>${proj ? '<span class="jy">—</span>' : tick(S.learn[l.id])}</td>
             <td>${proj ? '<span class="jy">—</span>' : tick(qd === l.quiz.length, qd ? `${qd}/${l.quiz.length}` : "")}</td>
-            <td>${bt ? tick(bd === bt, bd ? `${bd}/${bt}` : `0/${bt}`) : '<span class="jy muted">soon</span>'}</td>
+            <td>${proj ? '<span class="jy">—</span>' : tick(pc && pc.gallery, pc && pc.t ? "draft" : "")}</td>
             <td>${tick(md === mt, md ? `${md}/${mt}` : "")}</td>
             <td>${tick(n.tested)}</td>
             <td>${n.clarity ? clarity[n.clarity] : '<span class="jy">—</span>'}</td>
@@ -1131,11 +1126,12 @@
   let lastLesson = null;
   function route() {
     if (cleanup) { try { cleanup(); } catch (e) { /* ignore */ } cleanup = null; }
-    if (window._blCleanup) { try { window._blCleanup(); } catch (e) { /* ignore */ } window._blCleanup = null; }
+    if (window._studioCleanup) { try { window._studioCleanup(); } catch (e) { /* ignore */ } window._studioCleanup = null; }
     const id = location.hash.slice(1);
     const l = L.find((x) => x.id === id);
     if (l) { lastLesson = l.id; renderLesson(l); window.scrollTo(0, 0); }
     else if (id === "badges") { renderBadges(); window.scrollTo(0, 0); }
+    else if ((id === "studio" || id.startsWith("studio/")) && window.Studio) { cleanup = window.Studio.page($("#view"), id.slice(7) || null); window.scrollTo(0, 0); }
     else if (id === "journey") { renderJourney(); window.scrollTo(0, 0); }
     else if (id === "projects") { mapTab = "projects"; try { localStorage.setItem(TAB_KEY, "projects"); } catch (e) { /* ignore */ } renderMap(); window.scrollTo(0, 0); }
     else {
@@ -1147,7 +1143,7 @@
     renderHUD(); paintTabbar();
   }
   function paintTabbar() {
-    const id = location.hash.slice(1), cur = id === "journey" ? "journey" : id === "badges" ? "badges" : id === "projects" || (!id && mapTab === "projects") ? "projects" : "map";
+    const id = location.hash.slice(1), cur = id === "journey" ? "journey" : id === "badges" ? "badges" : id === "studio" || id.startsWith("studio/") ? "studio" : id === "projects" || (!id && mapTab === "projects") ? "projects" : "map";
     document.querySelectorAll("#tabbar a").forEach((a) => { if (a.dataset.tab === cur) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   }
   window.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#pathTabs")) setTimeout(paintTabbar, 0); });

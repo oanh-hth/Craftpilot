@@ -283,48 +283,6 @@
     render();
   };
 
-  D.synth = (el) => {
-    let ac = null, wave = "sawtooth", cutoff = 1800, filter, analyser, gain, stopL = null;
-    const notes = [["C4", 261.63, "a"], ["D4", 293.66, "s"], ["E4", 329.63, "d"], ["F4", 349.23, "f"], ["G4", 392.0, "g"], ["A4", 440.0, "h"], ["B4", 493.88, "j"], ["C5", 523.25, "k"]];
-    const cv = h("canvas", { class: "fill" });
-    const keys = h("div", { style: "display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:10px" });
-    const status = h("span", { class: "muted" }, "Sound is off.");
-    let ctx, W, H;
-    const unobs = observeSize(cv, 160, (st) => { ctx = st.ctx; W = st.w; H = st.h; ctx.fillStyle = cssVar("--card"); ctx.fillRect(0, 0, W, H); });
-    const start = () => {
-      if (ac) { ac.resume(); return; }
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) { status.textContent = "Web Audio isn't available in this browser."; return; }
-      ac = new AC(); filter = ac.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = cutoff;
-      gain = ac.createGain(); gain.gain.value = .25; analyser = ac.createAnalyser(); analyser.fftSize = 1024;
-      filter.connect(gain); gain.connect(analyser); analyser.connect(ac.destination);
-      status.textContent = "Sound is on. Play with the keys or A–K on your keyboard.";
-      const td = new Uint8Array(analyser.fftSize), fd = new Uint8Array(analyser.frequencyBinCount);
-      const ink = cssVar("--c-teal"), bar = cssVar("--c-pink"), bg = cssVar("--card");
-      stopL = loop(() => {
-        analyser.getByteTimeDomainData(td); analyser.getByteFrequencyData(fd);
-        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-        const bw = W / 64; ctx.fillStyle = bar; for (let i = 0; i < 64; i++) { const v = fd[i * 2] / 255; ctx.fillRect(i * bw, H - v * H * .9, bw - 2, v * H * .9); }
-        ctx.strokeStyle = ink; ctx.lineWidth = 3; ctx.beginPath(); for (let i = 0; i < td.length; i += 4) { const x = (i / td.length) * W, y = (td[i] / 255) * H; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
-      });
-    };
-    const play = (f, b) => {
-      if (!ac) start(); if (!ac) return;
-      const o = ac.createOscillator(), g = ac.createGain(); o.type = wave; o.frequency.value = f;
-      const t = ac.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.8, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + .9);
-      o.connect(g); g.connect(filter); o.start(t); o.stop(t + 1);
-      if (b && !reduce()) b.animate([{ transform: "translateY(4px)" }, { transform: "none" }], { duration: 180 });
-    };
-    const btns = {};
-    notes.forEach(([n, f, k]) => { const b = h("button", { class: "btn", type: "button", style: "padding:18px 0;font:700 .8rem var(--f-mono);flex-direction:column;gap:2px" }, n, h("small", { class: "muted" }, k.toUpperCase())); b.onclick = () => play(f, b); btns[k] = [f, b]; keys.append(b); });
-    const onKey = (e) => { const k = btns[e.key.toLowerCase()]; if (k && !e.repeat && !(e.target.closest && e.target.closest("input,textarea"))) play(k[0], k[1]); };
-    document.addEventListener("keydown", onKey);
-    el.append(h("div", { class: "controls" }, btn("🔊 Start sound", start, true), seg([["sine", "Sine"], ["triangle", "Triangle"], ["square", "Square"], ["sawtooth", "Saw"]], wave, (w) => (wave = w)),
-      slider("filter cutoff (Hz)", 200, 8000, cutoff, 50, (v) => { cutoff = v; if (filter) filter.frequency.setTargetAtTime(v, ac.currentTime, .02); }), status), cv, keys,
-      code("const ac = new AudioContext();               // create inside a click\nconst osc = ac.createOscillator();  osc.type = \"sawtooth\";  osc.frequency.value = 440;\nconst filter = ac.createBiquadFilter();  filter.frequency.value = 1800;\nconst analyser = ac.createAnalyser();\nosc.connect(filter).connect(analyser).connect(ac.destination);\nosc.start();\nanalyser.getByteFrequencyData(bins);           // feed your visuals"));
-    return () => { document.removeEventListener("keydown", onKey); if (stopL) stopL(); unobs(); if (ac) ac.close(); };
-  };
-
   D.gpu = (el) => {
     const N = 20, grid = h("div", { style: `display:grid;grid-template-columns:repeat(${N},1fr);gap:2px;max-width:360px` });
     const cells = Array.from({ length: N * N }, () => { const c = h("i", { style: "aspect-ratio:1;border-radius:2px;background:var(--card-2);border:1px solid var(--border)" }); grid.append(c); return c; });
