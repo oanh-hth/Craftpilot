@@ -2,387 +2,473 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Silkscreen:wght@400;700&family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: a dojo floor. Long single column, belts as full-width bands marked by their belt colour, one live round in the middle. */
+/* Layout: an arcade cabinet. Sticky HUD, title screen, world select, a playable stage, a boss arena, then the rulebook. Belt colours are the system: they mark zones, extrude the logo and fill the XP bar. */
 :root {
   color-scheme: dark;
-  --ink: #100f1c;
-  --panel: #191828;
-  --panel-2: #211f34;
-  --line: #2f2c4a;
-  --paper: #eeedf7;
-  --mute: #a19ebf;
-  --pink: #ff4fa3;
-  --blue: #6b8dff;
-  --yellow: #ffd84d;
-  --pass: #3ddc97;
-  --fail: #ff6b6b;
-  --skip: #a19ebf;
-  --belt-white: #f4f3fb;
-  --belt-yellow: #ffd84d;
-  --belt-orange: #ff8a3d;
-  --belt-green: #3ddc97;
-  --belt-blue: #4d7cff;
-  --belt-purple: #b26bff;
-  --belt-black: #050509;
-  --display: 'Anybody', 'Arial Narrow', system-ui, sans-serif;
-  --body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
-  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+  --void: #0b0920;
+  --floor: #141033;
+  --panel: #1b1640;
+  --panel-2: #241d52;
+  --edge: #3a2f7a;
+  --text: #f1eefe;
+  --dim: #a9a2d6;
+  --hot: #ff3d8b;
+  --coin: #ffd84d;
+  --xp: #4de1ff;
+  --ok: #3ddc97;
+  --bad: #ff5a5a;
+  --b-white: #f4f3fb;
+  --b-yellow: #ffd84d;
+  --b-orange: #ff8a3d;
+  --b-green: #3ddc97;
+  --b-blue: #4d7cff;
+  --b-purple: #b26bff;
+  --b-black: #07060f;
+  --display: 'Bungee', 'Impact', system-ui, sans-serif;
+  --pixel: 'Silkscreen', 'Courier New', monospace;
+  --body: 'Chakra Petch', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --gl: max(16px, env(safe-area-inset-left, 0px));
+  --gr: max(16px, env(safe-area-inset-right, 0px));
 }
-
 * { box-sizing: border-box; }
-html, body { background: var(--ink); color: var(--paper); }
-body {
-  font: 400 16px/1.6 var(--body);
-  -webkit-font-smoothing: antialiased;
+html, body { background: var(--void); color: var(--text); }
+body { font: 500 16px/1.55 var(--body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body::after {
+  /* CRT scanlines over everything, never blocking input */
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 50;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
 }
-a { color: var(--blue); text-underline-offset: 3px; }
-a:hover { color: var(--paper); }
-:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
-code, kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); padding: 0.1em 0.35em; border-radius: 4px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 41; background: var(--void); }
+a { color: var(--xp); text-underline-offset: 3px; }
+a:hover { color: var(--text); }
+:focus-visible { outline: 3px solid var(--coin); outline-offset: 3px; }
+code { font: 400 0.86em var(--mono); background: var(--panel-2); padding: 0.1em 0.35em; border-radius: 3px; }
+.wrap { max-width: 1140px; margin-inline: auto; padding-left: var(--gl); padding-right: var(--gr); }
+.px { font-family: var(--pixel); text-transform: uppercase; letter-spacing: 0.06em; }
+section { padding-block: 80px; position: relative; }
+.kicker { font: 700 13px/1 var(--pixel); letter-spacing: 0.12em; text-transform: uppercase; color: var(--hot); margin: 0 0 14px; display: flex; align-items: center; gap: 10px; }
+.kicker::before { content: '▶'; font-size: 10px; animation: blink 1s steps(2) infinite; }
+h2 { font: 400 clamp(1.9rem, 5vw, 3.1rem)/1.02 var(--display); margin: 0 0 14px; text-wrap: balance; text-shadow: 3px 3px 0 var(--hot); }
+h3 { font: 700 1.15rem/1.25 var(--body); margin: 0 0 6px; }
+.lede { color: var(--dim); max-width: 62ch; margin: 0; font-size: 1.05rem; }
+@keyframes blink { 50% { opacity: 0; } }
 
-.wrap {
-  max-width: 1120px;
-  margin-inline: auto;
-  padding-left: var(--gutter-l);
-  padding-right: var(--gutter-r);
-}
-section { padding-block: 72px; border-top: 1px solid var(--line); }
-.eyebrow {
-  font: 600 12px/1 var(--mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--mute);
-  margin: 0 0 14px;
-}
-h2 {
-  font: 800 clamp(2rem, 5vw, 3.2rem)/1 var(--display);
-  font-stretch: 72%;
-  letter-spacing: -0.01em;
-  margin: 0 0 16px;
-  text-wrap: balance;
-}
-h3 { font: 700 1.15rem/1.3 var(--body); margin: 0 0 6px; }
-.lede { color: var(--mute); max-width: 62ch; margin: 0; font-size: 1.05rem; }
-
-/* ---------- Hero ---------- */
-.hero { padding-block: 56px 64px; position: relative; overflow: hidden; }
-.status {
-  display: inline-flex; align-items: center; gap: 8px;
-  font: 600 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
-  border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; color: var(--mute);
-}
-.status i { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 12px var(--yellow); }
-.wordmark {
-  display: flex; flex-wrap: wrap;
-  font: 900 clamp(4.5rem, 19vw, 13rem)/0.82 var(--display);
-  font-stretch: 60%;
-  letter-spacing: -0.02em;
-  margin: 28px 0 24px;
-  user-select: none;
-}
-.wordmark span {
-  display: inline-block;
-  font-stretch: 60%;
-  transition: font-stretch 0.5s cubic-bezier(0.2, 0.9, 0.1, 1), color 0.3s;
-}
-.wordmark span:hover { font-stretch: 150%; color: var(--pink); }
-.wordmark .gap { width: 0.25em; }
-.wordmark-hint { font: 400 12px/1 var(--mono); color: var(--mute); margin: -8px 0 28px; }
-.thesis {
-  font: 500 clamp(1.25rem, 2.6vw, 1.7rem)/1.35 var(--body);
-  max-width: 34ch; margin: 0 0 32px; text-wrap: balance;
-}
-.thesis em { font-style: normal; color: var(--yellow); }
-.facts { display: flex; flex-wrap: wrap; gap: 12px 36px; margin: 0; padding: 0; list-style: none; }
-.facts li { display: grid; gap: 2px; }
-.facts b { font: 800 2.2rem/1 var(--display); font-stretch: 80%; font-variant-numeric: tabular-nums; }
-.facts span { font: 500 13px/1.3 var(--mono); color: var(--mute); }
-.beltbar { display: flex; height: 10px; margin-top: 40px; border-radius: 2px; overflow: hidden; }
-.beltbar i { flex: 1; }
-.beltbar i:last-child { box-shadow: inset 0 0 0 1px var(--line); }
-
-/* ---------- Loop ---------- */
-.loop {
-  margin: 36px 0 0; padding: 0; list-style: none;
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;
-  counter-reset: step;
-}
-.loop li {
-  counter-increment: step;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
-  padding: 18px 16px 16px; min-width: 0;
-}
-.loop li::before {
-  content: counter(step);
-  display: block; font: 900 2.4rem/1 var(--display); font-stretch: 60%; color: var(--pink); margin-bottom: 10px;
-}
-.loop p { margin: 0; color: var(--mute); font-size: 0.92rem; line-height: 1.5; }
-
-/* ---------- Live round ---------- */
-.round {
-  margin-top: 32px;
-  display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr) minmax(0, 1fr);
-  border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel);
-}
-.round > * { min-width: 0; }
-.pane { display: flex; flex-direction: column; min-height: 520px; }
-.pane + .pane { border-left: 1px solid var(--line); }
-.pane-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-  padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--panel-2);
-  font: 600 12px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute);
-}
-.brief { padding: 16px; display: grid; gap: 18px; align-content: start; overflow: auto; }
-.brief .title { font: 800 1.6rem/1 var(--display); font-stretch: 75%; margin: 0; }
-.brief p { margin: 0; font-size: 0.92rem; color: var(--mute); }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip {
-  font: 600 11px/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase;
-  padding: 5px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--paper);
-}
-.chip.belt { background: var(--belt-white); color: #111; border-color: transparent; }
-.list-label { font: 600 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); margin: 0 0 8px; }
-.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.checks li { display: grid; grid-template-columns: 20px 1fr; gap: 8px; font-size: 0.88rem; line-height: 1.35; align-items: start; }
-.dot {
-  width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line);
-  display: grid; place-items: center; font: 700 11px/1 var(--mono); color: var(--ink);
-}
-.checks li[data-s="pass"] .dot { background: var(--pass); border-color: var(--pass); }
-.checks li[data-s="fail"] .dot { background: var(--fail); border-color: var(--fail); }
-.checks li[data-s="run"] .dot { border-color: var(--yellow); border-top-color: transparent; animation: spin 0.6s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.feel label { display: grid; grid-template-columns: 18px 1fr; gap: 8px; font-size: 0.88rem; line-height: 1.35; cursor: pointer; }
-.feel { display: grid; gap: 8px; }
-.feel input { accent-color: var(--pink); margin: 2px 0 0; width: 16px; height: 16px; }
+/* ---------- Buttons ---------- */
 .btn {
-  appearance: none; border: 1px solid var(--line); background: var(--panel-2); color: var(--paper);
-  font: 600 13px/1 var(--body); padding: 10px 14px; border-radius: 8px; cursor: pointer;
+  appearance: none; cursor: pointer; border: 0; border-radius: 0;
+  font: 700 13px/1 var(--pixel); letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 12px 16px; color: var(--text); background: var(--panel-2);
+  box-shadow: inset 0 0 0 2px var(--edge), 0 4px 0 #0a0820;
+  transition: transform 0.08s, box-shadow 0.08s, filter 0.15s;
 }
-.btn:hover { border-color: var(--mute); }
-.btn.primary { background: var(--pink); border-color: var(--pink); color: #1a0010; }
-.btn.primary:hover { filter: brightness(1.08); }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.score {
-  display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 8px;
-  background: var(--ink); border: 1px dashed var(--line);
-}
-.stars { font-size: 1.4rem; letter-spacing: 2px; color: var(--line); }
-.stars b { color: var(--yellow); font-weight: inherit; }
-.score small { color: var(--mute); font-size: 0.8rem; line-height: 1.3; display: block; }
+.btn:hover { filter: brightness(1.15); }
+.btn:active { transform: translateY(4px); box-shadow: inset 0 0 0 2px var(--edge), 0 0 0 #0a0820; }
+.btn.go { background: var(--hot); color: #1a0010; box-shadow: inset 0 0 0 2px #ff7fb2, 0 4px 0 #8c0f45; }
+.btn.go:active { box-shadow: inset 0 0 0 2px #ff7fb2, 0 0 0 #8c0f45; }
+.btn.coin { background: var(--coin); color: #2a1d00; box-shadow: inset 0 0 0 2px #fff0a8, 0 4px 0 #9a7a00; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
+/* ---------- HUD ---------- */
+.hud {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 40;
+  background: rgba(11, 9, 32, 0.92); backdrop-filter: blur(8px);
+  border-bottom: 2px solid var(--edge);
+}
+.hud .wrap { display: flex; align-items: center; gap: 14px 22px; padding-block: 10px; flex-wrap: wrap; }
+.hud-player { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.avatar {
+  width: 38px; height: 38px; flex: none; display: grid; place-items: center;
+  background: var(--panel-2); box-shadow: inset 0 0 0 2px var(--b-yellow);
+  font: 400 16px/1 var(--display); color: var(--b-yellow);
+}
+.hud-name { display: grid; gap: 3px; min-width: 0; }
+.hud-name b { font: 700 12px/1 var(--pixel); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+.hud-name span { font: 400 11px/1 var(--pixel); color: var(--dim); text-transform: uppercase; white-space: nowrap; }
+.hud-xp { flex: 1; min-width: 150px; display: grid; gap: 4px; }
+.hud-xp .row { display: flex; justify-content: space-between; font: 400 11px/1 var(--pixel); color: var(--dim); text-transform: uppercase; }
+.xpbar { height: 12px; background: var(--void); box-shadow: inset 0 0 0 2px var(--edge); padding: 2px; }
+.xpbar i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--xp) 0 8px, #2bb8d9 8px 10px); transition: width 0.7s cubic-bezier(0.2, 0.9, 0.1, 1); }
+.hud-stats { display: flex; gap: 16px; align-items: center; }
+.stat { font: 700 13px/1 var(--pixel); display: flex; align-items: center; gap: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stat .ico { font-size: 15px; }
+.stat.ki { color: var(--coin); }
+.stat.fire { color: var(--b-orange); }
+.sfx { padding: 8px 10px; font-size: 11px; }
+
+/* ---------- Title screen ---------- */
+.title-screen { padding-block: 72px 88px; text-align: center; overflow: hidden; position: relative; }
+.title-screen::before {
+  /* tatami floor in perspective */
+  content: ''; position: absolute; left: -50%; right: -50%; bottom: -10%; height: 55%;
+  background:
+    linear-gradient(90deg, rgba(77,225,255,0.22) 2px, transparent 2px) 0 0 / 80px 80px,
+    linear-gradient(0deg, rgba(77,225,255,0.22) 2px, transparent 2px) 0 0 / 80px 80px;
+  transform: perspective(420px) rotateX(62deg); transform-origin: 50% 0;
+  mask-image: linear-gradient(transparent, #000 40%);
+  animation: floor 3s linear infinite;
+}
+@keyframes floor { to { background-position: 0 80px, 0 80px; } }
+.title-screen > .wrap { position: relative; }
+.credits { font: 400 12px/1 var(--pixel); color: var(--dim); letter-spacing: 0.14em; text-transform: uppercase; }
+.logo {
+  font: 400 clamp(4.2rem, 17vw, 11.5rem)/0.86 var(--display);
+  margin: 26px 0 18px; color: var(--b-white);
+  /* each belt colour is one layer of the extrusion */
+  text-shadow:
+    3px 3px 0 var(--b-yellow), 6px 6px 0 var(--b-orange), 9px 9px 0 var(--b-green),
+    12px 12px 0 var(--b-blue), 15px 15px 0 var(--b-purple), 18px 18px 0 #000;
+  transform: translate(-9px, -9px);
+}
+.logo span { display: inline-block; animation: bob 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * 0.12s); }
+@keyframes bob { 50% { transform: translateY(-8px); } }
+.subtitle { font: 600 clamp(1.05rem, 2.4vw, 1.35rem)/1.4 var(--body); max-width: 40ch; margin: 0 auto 30px; text-wrap: balance; }
+.subtitle em { font-style: normal; color: var(--coin); }
+.press { font-size: 16px; padding: 16px 26px; }
+.press span { animation: blink 1.1s steps(2) infinite; }
+.marquee-stats { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 28px; margin: 36px 0 0; padding: 0; list-style: none; }
+.marquee-stats li { font: 700 13px/1 var(--pixel); text-transform: uppercase; color: var(--dim); }
+.marquee-stats b { color: var(--text); font-size: 18px; margin-right: 4px; }
+.review-tag { display: inline-block; margin-bottom: 4px; font: 700 11px/1 var(--pixel); text-transform: uppercase; letter-spacing: 0.1em; color: var(--void); background: var(--coin); padding: 6px 8px; }
+
+/* ---------- How to play ---------- */
+.manual { margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.step { background: var(--panel); box-shadow: inset 0 0 0 2px var(--edge); padding: 18px; min-width: 0; }
+.step .n { font: 400 28px/1 var(--display); color: var(--hot); display: block; margin-bottom: 10px; }
+.step p { margin: 0; color: var(--dim); font-size: 0.93rem; line-height: 1.5; }
+kbd { font: 700 11px/1 var(--pixel); padding: 4px 6px; background: var(--void); box-shadow: inset 0 0 0 1px var(--edge), 0 2px 0 var(--edge); }
+
+/* ---------- World map ---------- */
+.zones { margin-top: 30px; display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+.zone {
+  scroll-snap-align: start; flex: none; cursor: pointer; border: 0; background: var(--panel);
+  box-shadow: inset 0 0 0 2px var(--edge); color: var(--text); padding: 10px 12px; text-align: left;
+  display: grid; gap: 6px; min-width: 132px; font: inherit;
+}
+.zone i { display: block; height: 6px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2); }
+.zone b { font: 700 12px/1 var(--pixel); text-transform: uppercase; }
+.zone span { font: 400 11px/1.2 var(--pixel); color: var(--dim); text-transform: uppercase; }
+.zone[aria-selected="true"] { box-shadow: inset 0 0 0 2px var(--c), 0 0 0 2px var(--void), 0 0 18px -2px var(--c); background: var(--panel-2); }
+.mapframe { margin-top: 14px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); background: var(--floor); box-shadow: inset 0 0 0 2px var(--edge); }
+.map { position: relative; min-height: 400px; overflow: hidden; }
+.map::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 1px 1px, rgba(169,162,214,0.18) 1px, transparent 1.5px) 0 0 / 22px 22px;
+}
+.map > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map .path { fill: none; stroke: var(--edge); stroke-width: 6; stroke-dasharray: 2 14; stroke-linecap: round; }
+.map .path-done { fill: none; stroke: var(--c, var(--ok)); stroke-width: 6; stroke-dasharray: 2 14; stroke-linecap: round; }
+.zone-title { position: absolute; left: 16px; top: 14px; font: 400 clamp(1.2rem, 3vw, 1.7rem)/1 var(--display); color: var(--c); text-shadow: 2px 2px 0 #000; z-index: 1; }
+.node {
+  position: absolute; width: 68px; height: 68px; margin: -34px 0 0 -34px; cursor: pointer; border: 0; padding: 0;
+  background: var(--panel-2); color: var(--text); z-index: 2;
+  box-shadow: inset 0 0 0 3px var(--edge), 0 6px 0 #06051a;
+  display: grid; place-items: center; font: 400 16px/1 var(--display);
+  transition: transform 0.15s;
+  clip-path: polygon(14% 0, 86% 0, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0 86%, 0 14%);
+}
+.node:hover { transform: translateY(-3px) scale(1.06); }
+.node .st { position: absolute; bottom: 6px; left: 0; right: 0; font: 700 9px/1 var(--pixel); color: var(--coin); letter-spacing: 1px; }
+.node[data-s="done"] { background: var(--c); color: #111; box-shadow: inset 0 0 0 3px rgba(255,255,255,0.5), 0 6px 0 #06051a; }
+.node[data-s="done"] .st { color: #111; }
+.zone-black .node[data-s="done"] { color: var(--text); }
+.node[data-s="now"] { box-shadow: inset 0 0 0 3px var(--hot), 0 6px 0 #06051a; animation: pulse 1.2s ease-in-out infinite; }
+.node[data-s="lock"] { color: var(--dim); opacity: 0.6; }
+.node.boss { width: 96px; height: 96px; margin: -48px 0 0 -48px; font-size: 13px; }
+.node.boss::after { content: 'BOSS'; position: absolute; top: 8px; font: 700 9px/1 var(--pixel); color: var(--hot); letter-spacing: 0.1em; }
+.node[aria-pressed="true"] { outline: 3px solid var(--coin); outline-offset: 4px; }
+@keyframes pulse { 50% { transform: scale(1.08); } }
+.you {
+  position: absolute; z-index: 3; margin: -70px 0 0 -12px; font: 700 10px/1 var(--pixel); color: var(--void);
+  background: var(--coin); padding: 4px 6px; text-transform: uppercase; animation: bob 1.4s ease-in-out infinite; pointer-events: none;
+}
+.you::after { content: ''; position: absolute; left: 10px; bottom: -6px; border: 6px solid transparent; border-top-color: var(--coin); border-bottom: 0; }
+.intel { border-left: 2px solid var(--edge); padding: 18px; display: grid; gap: 12px; align-content: start; min-width: 0; background: var(--panel); }
+.intel .code-name { font: 700 12px/1 var(--pixel); color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; }
+.intel h3 { font: 400 1.4rem/1.05 var(--display); margin: 0; }
+.intel p { margin: 0; color: var(--dim); font-size: 0.93rem; }
+.pips { display: flex; gap: 4px; align-items: center; font: 700 11px/1 var(--pixel); color: var(--dim); text-transform: uppercase; }
+.pips i { width: 12px; height: 12px; background: var(--edge); }
+.pips i.on { background: var(--hot); }
+.loot-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.loot { font: 700 11px/1 var(--pixel); text-transform: uppercase; padding: 7px 8px; background: var(--void); box-shadow: inset 0 0 0 2px var(--edge); }
+.loot.xp { color: var(--xp); } .loot.ki { color: var(--coin); } .loot.time { color: var(--b-green); }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { font: 700 10px/1 var(--pixel); text-transform: uppercase; padding: 5px 6px; background: var(--void); }
+.tag.css { color: #ff9ccc; } .tag.svg { color: #ffd84d; } .tag.js { color: #8fe9c0; } .tag.canvas { color: #d3adff; } .tag.webgl { color: #8fb0ff; } .tag.combo { color: #ff8a3d; }
+
+/* ---------- Stage ---------- */
+.stage-head { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
+.timer { font: 400 clamp(1.6rem, 4vw, 2.4rem)/1 var(--display); color: var(--b-green); font-variant-numeric: tabular-nums; text-shadow: 2px 2px 0 #000; }
+.timer small { display: block; font: 700 11px/1 var(--pixel); color: var(--dim); text-transform: uppercase; margin-bottom: 6px; text-shadow: none; }
+.arena { margin-top: 26px; display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr) minmax(0, 1fr); box-shadow: inset 0 0 0 2px var(--edge); background: var(--panel); position: relative; }
+.arena > * { min-width: 0; }
+.arena.shake, .boss-stage.shake { animation: shake 0.35s; }
+@keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+.pane { display: flex; flex-direction: column; min-height: 540px; }
+.pane + .pane { border-left: 2px solid var(--edge); }
+.pane-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 2px solid var(--edge); background: var(--panel-2); font: 700 11px/1 var(--pixel); text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); }
+.brief { padding: 16px; display: grid; gap: 18px; align-content: start; }
+.brief p { margin: 0; font-size: 0.93rem; color: var(--dim); }
+.label { font: 700 11px/1 var(--pixel); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); margin: 0 0 10px; display: flex; justify-content: space-between; }
+.objectives { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.objectives li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 0.9rem; line-height: 1.35; align-items: start; position: relative; }
+.box { width: 18px; height: 18px; box-shadow: inset 0 0 0 2px var(--edge); display: grid; place-items: center; font: 700 12px/1 var(--pixel); color: var(--void); margin-top: 1px; }
+.objectives li[data-s="pass"] .box { background: var(--ok); box-shadow: none; }
+.objectives li[data-s="fail"] .box { background: var(--bad); box-shadow: none; }
+.objectives li[data-s="run"] .box { box-shadow: inset 0 0 0 2px var(--coin); animation: blink 0.3s steps(2) infinite; }
+.objectives li[data-s="pass"] span:last-child { color: var(--text); }
+.feel { display: grid; gap: 8px; }
+.feel label { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 0.9rem; line-height: 1.35; cursor: pointer; }
+.feel input { accent-color: var(--hot); width: 17px; height: 17px; margin: 1px 0 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.hint-box { margin: 0; padding: 12px; background: var(--void); box-shadow: inset 0 0 0 2px var(--coin); font-size: 0.88rem; color: var(--text); white-space: pre-line; }
 .tabs { display: flex; gap: 2px; }
-.tab {
-  appearance: none; background: none; border: 0; color: var(--mute); cursor: pointer;
-  font: 600 12px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 8px; border-radius: 6px;
-}
-.tab[aria-selected="true"] { color: var(--ink); background: var(--paper); }
+.tab { appearance: none; background: none; border: 0; color: var(--dim); cursor: pointer; font: 700 11px/1 var(--pixel); text-transform: uppercase; padding: 6px 8px; }
+.tab[aria-selected="true"] { color: var(--void); background: var(--text); }
 .tab:disabled { opacity: 0.4; cursor: not-allowed; }
-.editor {
-  flex: 1; width: 100%; resize: none; border: 0; outline: none; margin: 0;
-  background: #0c0b16; color: #e4e2f5; padding: 14px;
-  font: 400 13px/1.6 var(--mono); tab-size: 2; white-space: pre; overflow: auto;
-}
-.editor:focus-visible { box-shadow: inset 0 0 0 2px var(--yellow); }
+.editor { flex: 1; width: 100%; resize: none; border: 0; outline: none; margin: 0; background: #0a081c; color: #e9e5ff; padding: 14px; font: 400 13px/1.65 var(--mono); tab-size: 2; white-space: pre; overflow: auto; }
+.editor:focus-visible { box-shadow: inset 0 0 0 2px var(--coin); }
 .stagebox { position: relative; flex: 1; background: #f1efe8; min-height: 320px; }
 .stagebox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #f1efe8; }
 .stagebox .target { clip-path: inset(0 0 0 100%); }
 .stagebox[data-view="target"] .target { clip-path: none; }
 .stagebox[data-view="compare"] .target { clip-path: inset(0 0 0 var(--cut, 50%)); }
-.cutline {
-  position: absolute; top: 0; bottom: 0; left: var(--cut, 50%); width: 2px; background: var(--pink);
-  pointer-events: none; display: none;
-}
-.cutline::after {
-  content: 'target →'; position: absolute; top: 8px; left: 6px; white-space: nowrap;
-  font: 600 10px/1 var(--mono); color: var(--pink); text-transform: uppercase; letter-spacing: 0.08em;
-}
+.cutline { position: absolute; top: 0; bottom: 0; left: var(--cut, 50%); width: 3px; margin-left: -1px; background: var(--hot); pointer-events: none; display: none; }
+.cutline::after { content: 'TARGET ▶'; position: absolute; top: 8px; left: 8px; white-space: nowrap; font: 700 10px/1 var(--pixel); color: var(--hot); }
 .stagebox[data-view="compare"] .cutline { display: block; }
-.slider { display: none; padding: 10px 14px; border-top: 1px solid var(--line); gap: 10px; align-items: center; font: 600 11px/1 var(--mono); color: var(--mute); text-transform: uppercase; }
-.slider input { flex: 1; accent-color: var(--pink); }
+.slider { display: none; padding: 10px 14px; border-top: 2px solid var(--edge); gap: 10px; align-items: center; font: 700 11px/1 var(--pixel); color: var(--dim); text-transform: uppercase; }
+.slider input { flex: 1; accent-color: var(--hot); }
 .pane[data-view="compare"] .slider { display: flex; }
-.note { margin: 14px 0 0; font-size: 0.88rem; color: var(--mute); max-width: 75ch; }
+.floaty { position: absolute; z-index: 5; font: 400 18px/1 var(--display); color: var(--xp); text-shadow: 2px 2px 0 #000; pointer-events: none; animation: floaty 0.9s ease-out forwards; white-space: nowrap; }
+@keyframes floaty { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-46px); opacity: 0; } }
+.note { margin: 14px 0 0; font-size: 0.9rem; color: var(--dim); max-width: 78ch; }
 
-/* ---------- Scoring ---------- */
-.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 32px; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; min-width: 0; }
-.card p { margin: 0; color: var(--mute); font-size: 0.93rem; }
-.card .big { font: 800 2rem/1 var(--display); font-stretch: 70%; color: var(--yellow); margin-bottom: 10px; display: block; }
-.rules { margin: 28px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; max-width: 75ch; }
-.rules li { padding-left: 18px; position: relative; color: var(--mute); }
-.rules li::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 8px; height: 2px; background: var(--pink); }
-.rules b { color: var(--paper); font-weight: 600; }
-
-/* ---------- Curriculum ---------- */
-.belts { margin-top: 36px; display: grid; gap: 14px; }
-.beltrow {
-  display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 20px;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 18px 18px 0;
-  position: relative; overflow: hidden;
+/* ---------- Stage clear dialog ---------- */
+dialog.clear {
+  border: 0; padding: 0; background: transparent; color: var(--text); max-width: min(520px, calc(100vw - 32px)); width: 100%;
 }
-.beltrow::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--c); box-shadow: inset 0 0 0 1px var(--line); }
-.beltmeta { padding-left: 26px; min-width: 0; }
-.beltmeta h3 { font: 800 1.5rem/1 var(--display); font-stretch: 70%; margin: 0 0 4px; }
-.beltmeta .theme { font: 600 12px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--c); }
-.beltrow[data-belt="black"] .theme { color: var(--pink); }
-.beltmeta p { margin: 10px 0 0; font-size: 0.85rem; color: var(--mute); line-height: 1.45; }
-.beltmeta .xp { margin-top: 10px; font: 600 12px/1 var(--mono); color: var(--paper); }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; min-width: 0; }
-.tile { background: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; display: grid; gap: 6px; align-content: start; }
-.tile h4 { margin: 0; font: 700 0.98rem/1.25 var(--body); }
-.tile p { margin: 0; font-size: 0.82rem; color: var(--mute); line-height: 1.4; }
-.tile .tags { display: flex; flex-wrap: wrap; gap: 4px; }
-.tag { font: 600 10px/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 6px; border-radius: 4px; background: var(--panel-2); color: var(--mute); }
-.tag.css { color: #ff9ccc; } .tag.svg { color: #ffd84d; } .tag.js { color: #8fe9c0; }
-.tag.canvas { color: #d3adff; } .tag.webgl { color: #8fb0ff; } .tag.combo { color: #ff8a3d; }
-.tile.boss { border-color: var(--pink); background: linear-gradient(160deg, #2a0f22, var(--ink) 60%); }
+dialog.clear::backdrop { background: rgba(5, 4, 18, 0.82); backdrop-filter: blur(3px); }
+.clear-card { background: var(--panel); box-shadow: inset 0 0 0 3px var(--coin), 0 10px 0 #06051a; padding: 28px 24px 24px; text-align: center; display: grid; gap: 16px; }
+.clear-card h3 { font: 400 clamp(2rem, 8vw, 3rem)/1 var(--display); margin: 0; color: var(--coin); text-shadow: 3px 3px 0 var(--hot); }
+.big-stars { font-size: 52px; line-height: 1; display: flex; justify-content: center; gap: 10px; }
+.big-stars i { font-style: normal; color: var(--edge); transform: scale(0); }
+.big-stars i.on { color: var(--coin); text-shadow: 0 0 18px rgba(255,216,77,0.7); }
+.big-stars i.pop { animation: pop 0.45s cubic-bezier(0.2, 1.8, 0.4, 1) forwards; }
+@keyframes pop { to { transform: scale(1); } }
+.rewards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.reward { background: var(--void); padding: 12px 6px; display: grid; gap: 6px; }
+.reward b { font: 400 1.3rem/1 var(--display); }
+.reward span { font: 700 10px/1 var(--pixel); text-transform: uppercase; color: var(--dim); }
+.reward.xp b { color: var(--xp); } .reward.ki b { color: var(--coin); } .reward.time b { color: var(--b-green); }
+.clear-note { margin: 0; color: var(--dim); font-size: 0.92rem; }
+.levelup { font: 400 1.4rem/1 var(--display); color: var(--hot); animation: blink 0.5s steps(2) 6; }
 
-/* ---------- Map mock ---------- */
-.mock { margin-top: 32px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
-.mock-bar { display: flex; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--panel-2); }
-.mock-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
-.mock-body { padding: 22px; display: grid; gap: 22px; }
-.mock-top { display: flex; flex-wrap: wrap; gap: 18px 32px; align-items: end; justify-content: space-between; }
-.mock-top .name { font: 900 3rem/0.9 var(--display); font-stretch: 60%; }
-.rank { display: grid; gap: 8px; min-width: min(320px, 100%); }
-.rank-row { display: flex; justify-content: space-between; font: 600 12px/1 var(--mono); color: var(--mute); }
-.xpbar { height: 8px; border-radius: 99px; background: var(--ink); overflow: hidden; }
-.xpbar i { display: block; height: 100%; width: 38%; background: linear-gradient(90deg, var(--pink), var(--yellow)); }
-.continue { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
-.continue b { font-weight: 600; }
-.continue span { color: var(--mute); font-size: 0.9rem; flex: 1; min-width: 180px; }
-.mock-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.mtile { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--ink); }
-.mtile .poster { height: 84px; position: relative; }
-.mtile .meta { padding: 10px; display: grid; gap: 4px; }
-.mtile .meta b { font-size: 0.88rem; }
-.mtile .meta span { font: 600 12px/1 var(--mono); color: var(--yellow); letter-spacing: 2px; }
-.mtile.locked { opacity: 0.45; }
-.mtile.locked .meta span { color: var(--mute); letter-spacing: 0; }
-.p1 { background: linear-gradient(90deg, #1b1a2e 0 0) no-repeat 20% 62% / 60% 3px, #f1efe8; }
-.p2 { background: linear-gradient(110deg, #6b7090 30%, #fff 46%, #6b7090 62%); }
-.p3 { background: radial-gradient(circle at 30% 30%, #ff4fa3, transparent 55%), radial-gradient(circle at 70% 70%, #3d5afe, transparent 55%), #0c0a1d; }
-.p4 { background: repeating-linear-gradient(90deg, #e9ff70 0 40px, #151515 40px 44px); }
-.p5 { background: conic-gradient(from 200deg, #12131c 70%, #7cf7ff 85%, #ff5fd2 95%, #12131c); }
-.p6 { background: radial-gradient(circle at 60% 40%, #c4b5fd 0 12%, #7c3aed 12% 24%, #c4b5fd 24% 36%, #1a0b3d 36%); }
-
-/* ---------- Under the hood ---------- */
-.hood { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 32px; }
-.code {
-  margin: 12px 0 0; padding: 14px; border-radius: 8px; background: #0c0b16; border: 1px solid var(--line);
-  font: 400 12.5px/1.6 var(--mono); color: #d9d7ee; overflow-x: auto; white-space: pre;
+/* ---------- Boss arena ---------- */
+.boss-arena { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); background: var(--floor); box-shadow: inset 0 0 0 2px var(--edge); }
+.boss-arena > * { min-width: 0; }
+.boss-stage { position: relative; padding: 24px; display: grid; gap: 16px; align-content: start; overflow: hidden; }
+.boss-name { display: flex; justify-content: space-between; align-items: end; gap: 10px; flex-wrap: wrap; }
+.boss-name b { font: 400 clamp(1.3rem, 3vw, 1.9rem)/1 var(--display); color: var(--hot); }
+.boss-name span { font: 700 11px/1 var(--pixel); color: var(--dim); text-transform: uppercase; }
+.hp { height: 22px; background: var(--void); box-shadow: inset 0 0 0 2px var(--edge); padding: 3px; display: flex; gap: 3px; }
+.hp i { flex: 1; background: var(--hot); transition: background 0.2s, opacity 0.3s; }
+.hp i.hit { background: var(--text); }
+.hp i.gone { opacity: 0.12; }
+.foe {
+  height: 210px; display: grid; place-items: center; position: relative;
 }
-.code .k { color: #ff9ccc; } .code .s { color: #ffd84d; } .code .c { color: #7d7a9c; }
+.foe-body {
+  width: 150px; height: 150px; position: relative;
+  background: conic-gradient(from var(--spin, 0deg), var(--hot), var(--b-purple), var(--b-blue), var(--hot));
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  animation: hover 2s ease-in-out infinite;
+}
+.foe-eyes { position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%); display: flex; gap: 14px; z-index: 1; animation: hover 2s ease-in-out infinite; }
+.foe-eyes i { width: 12px; height: 16px; background: var(--void); }
+@keyframes hover { 50% { translate: 0 -10px; } }
+.foe.hurt .foe-body { animation: hurt 0.3s; }
+@keyframes hurt { 30% { filter: brightness(3); transform: translateX(10px) rotate(6deg); } 60% { transform: translateX(-8px); } }
+.foe.ko .foe-body, .foe.ko .foe-eyes { animation: ko 0.9s forwards; }
+@keyframes ko { to { transform: rotate(540deg) scale(0); opacity: 0; } }
+.dmg { position: absolute; font: 400 26px/1 var(--display); color: var(--coin); text-shadow: 3px 3px 0 #000; animation: floaty 0.9s ease-out forwards; pointer-events: none; }
+.ko-text { position: absolute; inset: 0; display: grid; place-items: center; font: 400 clamp(2rem, 7vw, 3.6rem)/1 var(--display); color: var(--coin); text-shadow: 4px 4px 0 var(--hot); opacity: 0; pointer-events: none; }
+.foe.ko + .ko-text, .boss-stage.won .ko-text { opacity: 1; animation: pop 0.5s cubic-bezier(0.2, 1.8, 0.4, 1); }
+.boss-log { border-left: 2px solid var(--edge); background: var(--panel); padding: 20px; display: grid; gap: 14px; align-content: start; }
+.boss-log ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: ph; }
+.boss-log li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 0.9rem; line-height: 1.35; }
+.boss-log li[data-s="pass"] .box { background: var(--ok); box-shadow: none; }
+
+/* ---------- Rulebook ---------- */
+.rulegrid { margin-top: 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.rule { background: var(--panel); box-shadow: inset 0 0 0 2px var(--edge); padding: 18px; min-width: 0; display: grid; gap: 8px; align-content: start; }
+.rule .ico { font: 400 26px/1 var(--display); }
+.rule p { margin: 0; color: var(--dim); font-size: 0.92rem; }
+.ladder { margin-top: 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.rung { background: var(--panel); padding: 12px; box-shadow: inset 0 -4px 0 var(--c, var(--edge)); display: grid; gap: 4px; }
+.rung b { font: 400 1.4rem/1 var(--display); }
+.rung span { font: 700 11px/1.2 var(--pixel); text-transform: uppercase; color: var(--dim); }
+.rung.me { box-shadow: inset 0 0 0 2px var(--coin), inset 0 -4px 0 var(--coin); }
+.ach { margin-top: 30px; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.badge { background: var(--panel); box-shadow: inset 0 0 0 2px var(--edge); padding: 14px 12px; display: grid; gap: 8px; justify-items: center; text-align: center; min-width: 0; }
+.badge .seal { width: 54px; height: 54px; display: grid; place-items: center; font: 400 22px/1 var(--display); color: var(--void); background: var(--coin); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.badge b { font: 700 12px/1.2 var(--pixel); text-transform: uppercase; }
+.badge span { font-size: 0.82rem; color: var(--dim); line-height: 1.35; }
+.badge.locked .seal { background: var(--edge); color: var(--dim); }
+.badge.locked b { color: var(--dim); }
+.badge.fresh { box-shadow: inset 0 0 0 2px var(--coin), 0 0 22px -4px var(--coin); }
+.loot-table { margin-top: 30px; overflow-x: auto; box-shadow: inset 0 0 0 2px var(--edge); }
+.loot-table table { width: 100%; border-collapse: collapse; min-width: 560px; }
+.loot-table th, .loot-table td { text-align: left; padding: 12px 14px; border-bottom: 2px solid var(--edge); font-size: 0.93rem; vertical-align: top; }
+.loot-table th { font: 700 11px/1 var(--pixel); text-transform: uppercase; color: var(--dim); background: var(--panel-2); }
+.loot-table td:first-child { white-space: nowrap; font: 700 12px/1.3 var(--pixel); text-transform: uppercase; }
+.loot-table td:first-child i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.3); }
+.bounties { margin-top: 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.bounty { background: var(--panel); padding: 18px; box-shadow: inset 0 0 0 2px var(--edge); display: grid; gap: 8px; align-content: start; position: relative; }
+.bounty .mod { font: 700 11px/1 var(--pixel); text-transform: uppercase; color: var(--void); background: var(--b-orange); justify-self: start; padding: 5px 7px; }
+.bounty p { margin: 0; color: var(--dim); font-size: 0.92rem; }
 
 /* ---------- Decisions ---------- */
-.decisions { margin-top: 32px; display: grid; gap: 10px; }
-.decision {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 20px;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px;
-}
+.decisions { margin-top: 30px; display: grid; gap: 10px; }
+.decision { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 20px; background: var(--panel); box-shadow: inset 0 0 0 2px var(--edge); padding: 18px; }
 .decision h3 { margin: 0; }
-.decision p { margin: 0; color: var(--mute); font-size: 0.93rem; }
-.decision .pick { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--pass); display: block; margin-bottom: 6px; }
+.decision p { margin: 0; color: var(--dim); font-size: 0.93rem; }
+.decision .pick { font: 700 11px/1 var(--pixel); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ok); display: block; margin-bottom: 6px; }
+.sources { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 0.92rem; }
+footer { padding-block: 40px 70px; border-top: 2px solid var(--edge); color: var(--dim); font-size: 0.88rem; }
 
-.sources { margin: 24px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 0.9rem; }
-footer { padding-block: 40px 64px; border-top: 1px solid var(--line); color: var(--mute); font-size: 0.85rem; }
+/* ---------- Toasts & confetti ---------- */
+.toasts { position: fixed; z-index: 60; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 8px; pointer-events: none; }
+.toast { background: var(--panel-2); box-shadow: inset 0 0 0 2px var(--coin), 0 6px 0 #06051a; padding: 12px 14px; display: flex; gap: 12px; align-items: center; animation: toast 3.2s forwards; max-width: min(340px, calc(100vw - 32px)); }
+.toast .seal { width: 38px; height: 38px; flex: none; display: grid; place-items: center; background: var(--coin); color: var(--void); font: 400 16px/1 var(--display); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.toast b { display: block; font: 700 11px/1.2 var(--pixel); color: var(--coin); text-transform: uppercase; }
+.toast span { font-size: 0.88rem; }
+@keyframes toast { 0% { transform: translateX(120%); } 10%, 85% { transform: translateX(0); } 100% { transform: translateX(120%); } }
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 70; }
 
-@media (max-width: 900px) {
-  .round { grid-template-columns: minmax(0, 1fr); }
-  .pane + .pane { border-left: 0; border-top: 1px solid var(--line); }
+@media (max-width: 920px) {
+  .arena, .boss-arena, .mapframe { grid-template-columns: minmax(0, 1fr); }
+  .pane + .pane, .boss-log, .intel { border-left: 0; border-top: 2px solid var(--edge); }
   .pane { min-height: 0; }
   .editor { min-height: 300px; }
-  .stagebox { min-height: 280px; }
-  .beltrow { grid-template-columns: minmax(0, 1fr); padding: 18px 16px 18px 0; }
-  .tiles { padding-left: 26px; }
   .decision { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .hud-stats { gap: 12px; }
+}
+@media (max-width: 560px) {
+  .hud-name span { display: none; }
+  .node { width: 58px; height: 58px; margin: -29px 0 0 -29px; font-size: 14px; }
+  .node.boss { width: 80px; height: 80px; margin: -40px 0 0 -40px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; animation: none !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .big-stars i { transform: none; }
 }
 </style>
 
-<header class="hero">
+<div class="hud" role="region" aria-label="Player status">
   <div class="wrap">
-    <span class="status"><i></i>Blueprint for review · app in progress</span>
-    <h1 class="wordmark" aria-label="FX Dojo">
-      <span aria-hidden="true">F</span><span aria-hidden="true">X</span><span class="gap" aria-hidden="true"></span><span aria-hidden="true">D</span><span aria-hidden="true">o</span><span aria-hidden="true">j</span><span aria-hidden="true">o</span>
-    </h1>
-    <p class="wordmark-hint">↑ hover the letters: variable-font width, one of the effects you’ll build</p>
-    <p class="thesis">A practice game for creative front-end. Rebuild the effects you see on <em>Codrops</em> and <em>Awwwards</em>, from a CSS underline to a WebGL shader, and earn your belts.</p>
-    <ul class="facts">
-      <li><b>32</b><span>challenges</span></li>
-      <li><b>7</b><span>belts, easy → hard</span></li>
-      <li><b>6</b><span>tracks: CSS · SVG · JS · Canvas · WebGL · Combo</span></li>
-      <li><b>0</b><span>libraries: all vanilla</span></li>
-    </ul>
-    <div class="beltbar" aria-hidden="true">
-      <i style="background:var(--belt-white)"></i><i style="background:var(--belt-yellow)"></i><i style="background:var(--belt-orange)"></i><i style="background:var(--belt-green)"></i><i style="background:var(--belt-blue)"></i><i style="background:var(--belt-purple)"></i><i style="background:var(--belt-black)"></i>
+    <div class="hud-player">
+      <div class="avatar" aria-hidden="true" id="hud-lv">6</div>
+      <div class="hud-name"><b id="hud-title">Lv 6 · Keyframer</b><span>Sample save · Yellow belt</span></div>
     </div>
+    <div class="hud-xp">
+      <div class="row"><span>XP</span><span id="hud-xp-text">470 / 500</span></div>
+      <div class="xpbar"><i id="hud-xp"></i></div>
+    </div>
+    <div class="hud-stats">
+      <span class="stat ki" title="Ki: spend on hints"><span class="ico" aria-hidden="true">◆</span><span id="hud-ki">12</span><span class="px" style="font-size:10px">Ki</span></span>
+      <span class="stat fire" title="Daily streak"><span class="ico" aria-hidden="true">▲</span><span>4</span><span class="px" style="font-size:10px">days</span></span>
+      <button class="btn sfx" id="sfx" type="button" aria-pressed="true">SFX on</button>
+    </div>
+  </div>
+</div>
+
+<header class="title-screen">
+  <div class="wrap">
+    <span class="review-tag">Blueprint · for your review</span>
+    <p class="credits">A creative front-end game · 1 player</p>
+    <h1 class="logo" aria-label="FX Dojo"><span style="--i:0" aria-hidden="true">F</span><span style="--i:1" aria-hidden="true">X</span> <span style="--i:2" aria-hidden="true">D</span><span style="--i:3" aria-hidden="true">O</span><span style="--i:4" aria-hidden="true">J</span><span style="--i:5" aria-hidden="true">O</span></h1>
+    <p class="subtitle">Fight your way from a CSS underline to a WebGL shader. Every stage is an effect from <em>Codrops</em> and <em>Awwwards</em>-style sites. Every belt ends with a boss.</p>
+    <a class="btn go press" href="#play" id="start"><span>Press start</span></a>
+    <ul class="marquee-stats">
+      <li><b>35</b>stages</li>
+      <li><b>7</b>bosses</li>
+      <li><b>7</b>belts</li>
+      <li><b>24</b>achievements</li>
+      <li><b>0</b>libraries</li>
+    </ul>
   </div>
 </header>
 
 <main>
-  <section id="loop">
+  <section id="how">
     <div class="wrap">
-      <p class="eyebrow">How a round works</p>
-      <h2>See it, rebuild it, prove it</h2>
-      <p class="lede">Every challenge is one effect, distilled from real award-site work. You get a brief, a starter and the finished effect running live. You write the code in the app and it checks your work.</p>
-      <ol class="loop">
-        <li><h3>Pick</h3><p>Choose a challenge on the belt map. Hover a tile to see the effect play.</p></li>
-        <li><h3>Study</h3><p>Read the brief and watch the live target. The concepts list tells you which tools you’ll need.</p></li>
-        <li><h3>Build</h3><p>Write HTML, CSS and JS in the editor. The preview reruns as you type, and errors show up in a console.</p></li>
-        <li><h3>Check</h3><p>The checker runs your page: it reads styles, moves a virtual pointer, scrolls, and watches canvases.</p></li>
-        <li><h3>Compare</h3><p>Drag a wipe line across yours and the target, then tick off the look-and-feel list yourself.</p></li>
-        <li><h3>Score</h3><p>Earn stars and XP. Clear enough of a belt and the next one opens.</p></li>
-      </ol>
+      <p class="kicker">How to play</p>
+      <h2>One effect per stage</h2>
+      <p class="lede">Each stage gives you a brief, starter code and the finished effect running live. You build it in the in-game editor while a clock runs. The checker plays your page like a player would, and every objective you pass hits the stage.</p>
+      <div class="manual">
+        <div class="step"><span class="n">01</span><h3>Pick a stage</h3><p>Choose a node on the world map. Hover it to see the effect play inside the tile.</p></div>
+        <div class="step"><span class="n">02</span><h3>Build</h3><p>Write HTML, CSS and JS. The preview reruns as you type, and errors appear in a console.</p></div>
+        <div class="step"><span class="n">03</span><h3>Attack</h3><p>Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run checks. A virtual pointer hovers, drags and scrolls your page.</p></div>
+        <div class="step"><span class="n">04</span><h3>Match the feel</h3><p>Drag the compare line across yours and the target, then tick the look-and-feel list.</p></div>
+        <div class="step"><span class="n">05</span><h3>Loot</h3><p>Collect stars, XP and Ki, beat the par time, and unlock achievements and belt rewards.</p></div>
+      </div>
     </div>
   </section>
 
-  <section id="try">
+  <section id="world">
     <div class="wrap">
-      <p class="eyebrow">Try one · this is the real challenge screen, simplified</p>
-      <h2>Underline Sweep</h2>
-      <p class="lede">The first white-belt challenge. Write the CSS, press <b>Run checks</b>, then switch to <b>Compare</b> and drag the line to set your version against the target. You can’t fail anything here.</p>
+      <p class="kicker">World select</p>
+      <h2>Seven belts, seven bosses</h2>
+      <p class="lede">Each belt is a zone with four stages and a boss that combines them. Clear three stages to open the boss gate, and beat the boss to earn the belt and open the next zone. Select any node to inspect it. This map shows a sample save from a yellow-belt player.</p>
+      <div class="zones" id="zones" role="tablist" aria-label="Belts"></div>
+      <div class="mapframe">
+        <div class="map" id="map"></div>
+        <aside class="intel" id="intel" aria-live="polite"></aside>
+      </div>
+    </div>
+  </section>
 
-      <div class="round">
+  <section id="play">
+    <div class="wrap">
+      <div class="stage-head">
+        <div>
+          <p class="kicker">Stage 1-1 · playable demo</p>
+          <h2>Underline Sweep</h2>
+          <p class="lede">Write the CSS, attack with <b>Run checks</b>, then use <b>Compare</b> to match the target. Clearing it fires the real stage-clear screen, and in this sample save it also levels you up.</p>
+        </div>
+        <div class="timer" aria-live="off"><small>Time · par 15:00</small><span id="clock">00:00</span></div>
+      </div>
+
+      <div class="arena" id="arena">
         <div class="pane">
-          <div class="pane-head"><span>Brief</span><span>~15 min</span></div>
+          <div class="pane-head"><span>Mission</span><span>White belt · CSS</span></div>
           <div class="brief">
-            <div>
-              <div class="chips"><span class="chip belt">White belt</span><span class="chip">CSS</span></div>
-            </div>
-            <h3 class="title">Underline Sweep</h3>
             <p>Make a thin line sweep in under each link from the left on hover, and sweep out to the right when the pointer leaves. Keyboard focus gets the same effect.</p>
             <div>
-              <p class="list-label">Checks · automated</p>
-              <ul class="checks" id="checks"></ul>
+              <p class="label"><span>Objectives</span><span id="obj-count">0 / 4</span></p>
+              <ul class="objectives" id="objectives"></ul>
             </div>
             <div>
-              <p class="list-label">Look &amp; feel · you judge</p>
-              <div class="feel" id="feel">
+              <p class="label"><span>Look &amp; feel · you judge</span></p>
+              <div class="feel">
                 <label><input type="checkbox" id="feel-1"> <span>The line grows from the left edge of the word</span></label>
                 <label><input type="checkbox" id="feel-2"> <span>On leave, it slides off to the right</span></label>
                 <label><input type="checkbox" id="feel-3"> <span>The easing feels snappy, not linear</span></label>
               </div>
             </div>
             <div class="actions">
-              <button class="btn primary" id="run" type="button">Run checks</button>
-              <button class="btn" id="hint" type="button">Hint 1 of 3</button>
-              <button class="btn" id="reveal" type="button">Load solution</button>
+              <button class="btn go" id="run" type="button">Run checks</button>
+              <button class="btn coin" id="hint" type="button">Hint · 1 Ki</button>
+              <button class="btn" id="reveal" type="button">Solution</button>
             </div>
-            <p id="hint-text" hidden></p>
-            <div class="score" aria-live="polite">
-              <div class="stars" id="stars" aria-label="0 of 3 stars">★★★</div>
-              <div><b id="xp">0 XP</b><small id="score-note">Pass every check to earn the first star.</small></div>
-            </div>
+            <p class="hint-box" id="hint-text" hidden></p>
+            <button class="btn" id="claim" type="button" disabled>Claim rewards</button>
           </div>
         </div>
-
         <div class="pane">
           <div class="pane-head">
             <div class="tabs" role="tablist" aria-label="Files">
@@ -392,10 +478,9 @@ footer { padding-block: 40px 64px; border-top: 1px solid var(--line); color: var
             </div>
             <span>auto-run</span>
           </div>
-          <label for="css" class="list-label" style="position:absolute;left:-9999px">CSS editor</label>
+          <label for="css" style="position:absolute;left:-9999px">CSS editor</label>
           <textarea class="editor" id="css" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
         </div>
-
         <div class="pane" id="viewpane" data-view="yours">
           <div class="pane-head">
             <span>Preview</span>
@@ -405,304 +490,387 @@ footer { padding-block: 40px 64px; border-top: 1px solid var(--line); color: var
               <button class="tab" role="tab" data-view="compare" aria-selected="false">Compare</button>
             </div>
           </div>
-          <div class="stagebox" id="stage" data-view="yours">
+          <div class="stagebox" id="stagebox" data-view="yours">
             <iframe id="yours" title="Your version"></iframe>
             <iframe id="target" class="target" title="Target version"></iframe>
             <div class="cutline"></div>
           </div>
-          <div class="slider"><span>yours</span><input type="range" id="cut" min="0" max="100" value="50" aria-label="Compare wipe position"><span>target</span></div>
+          <div class="slider"><span>Yours</span><input type="range" id="cut" min="0" max="100" value="50" aria-label="Compare wipe position"><span>Target</span></div>
         </div>
       </div>
-      <p class="note">In the full app every file is editable with syntax highlighting (CodeMirror), drafts save as you type, and console output from your page shows under the preview. Challenges that need interaction, such as a magnetic button or an image trail, are checked by a virtual pointer that moves, presses and drags inside your page.</p>
+      <p class="note">The full game has syntax highlighting, saved drafts, a console, and every file editable. Interactive stages such as the magnetic button or the image trail are checked by a virtual pointer that moves, presses and drags inside your page.</p>
     </div>
   </section>
 
-  <section id="scoring">
+  <section id="boss">
     <div class="wrap">
-      <p class="eyebrow">Scoring &amp; progression</p>
-      <h2>Three stars, seven belts</h2>
-      <p class="lede">Creative work can’t be graded by a machine alone. The checks prove the technique is there; the star ladder rewards matching the feel and figuring it out yourself.</p>
-      <div class="grid3">
-        <div class="card"><span class="big">★</span><h3>Technique</h3><p>Every automated check passes. This clears the challenge and counts toward unlocking the next belt.</p></div>
-        <div class="card"><span class="big">★★</span><h3>Feel</h3><p>You compared against the target and ticked every look-and-feel line. Honour system: it’s your hobby.</p></div>
-        <div class="card"><span class="big">★★★</span><h3>Solo</h3><p>You cleared it without loading the solution. Hints are allowed, but each one trims 10% of the XP.</p></div>
-      </div>
-      <ul class="rules">
-        <li><b>XP scales with the belt.</b> A three-star clear is worth 60 XP on the white belt and 380 on the black belt.</li>
-        <li><b>Belts unlock progressively.</b> Clear 3 challenges in a belt to open the next one. Clear all of them to earn the belt itself.</li>
-        <li><b>Free roam switch.</b> Turn it on in settings to open every belt at once, for when you just want to jump to shaders.</li>
-        <li><b>Stretch goals</b> on each challenge give +25 XP each, claimed yourself, for going past the brief.</li>
-        <li><b>Daily streak</b> counts the days you clear at least one challenge.</li>
-        <li><b>Saved in your browser.</b> Progress and code drafts stay on your device, with export and import so you can move them.</li>
-      </ul>
-    </div>
-  </section>
-
-  <section id="map">
-    <div class="wrap">
-      <p class="eyebrow">Home screen</p>
-      <h2>The belt map</h2>
-      <p class="lede">Your rank, XP and streak at the top, then one continue button for the next challenge. Below, each belt is a band of tiles. Hovering a tile plays the live target inside it.</p>
-      <div class="mock" aria-label="Mock-up of the home screen">
-        <div class="mock-bar"><i></i><i></i><i></i></div>
-        <div class="mock-body">
-          <div class="mock-top">
-            <div class="name">FX Dojo</div>
-            <div class="rank">
-              <div class="rank-row"><span>Yellow belt · 1,240 XP</span><span>4-day streak</span></div>
-              <div class="xpbar"><i></i></div>
-              <div class="rank-row"><span>3 of 5 orange cleared</span><span>Next belt: 2 to go</span></div>
-            </div>
-          </div>
-          <div class="continue"><b>Continue</b><span>Orange belt · Stacking Cards: sticky cards that shrink as the next one lands</span><button class="btn primary" type="button" tabindex="-1">Resume</button></div>
-          <div class="mock-tiles">
-            <div class="mtile"><div class="poster p1"></div><div class="meta"><b>Underline Sweep</b><span>★★★</span></div></div>
-            <div class="mtile"><div class="poster p2"></div><div class="meta"><b>Shimmer Type</b><span>★★☆</span></div></div>
-            <div class="mtile"><div class="poster p3"></div><div class="meta"><b>Aurora Grain</b><span>★☆☆</span></div></div>
-            <div class="mtile"><div class="poster p4"></div><div class="meta"><b>Endless Marquee</b><span>★★★</span></div></div>
-            <div class="mtile"><div class="poster p5"></div><div class="meta"><b>Border Beam</b><span>★★☆</span></div></div>
-            <div class="mtile locked"><div class="poster p6"></div><div class="meta"><b>Shader Gradient</b><span>Locked · Black belt</span></div></div>
-          </div>
+      <p class="kicker">Boss fight</p>
+      <h2>Bosses combine the whole belt</h2>
+      <p class="lede">A boss is a bigger build that combines every move from its zone. Its HP bar is its objectives: each check you pass lands a hit, and failing ones shake the screen. Here is the white-belt boss, simulated.</p>
+      <div class="boss-arena">
+        <div class="boss-stage" id="boss-stage">
+          <div class="boss-name"><b>The Static Poster</b><span>White belt boss · par 45:00</span></div>
+          <div class="hp" id="hp" aria-label="Boss HP"></div>
+          <div class="foe" id="foe" aria-hidden="true"><div class="foe-body"></div><div class="foe-eyes"><i></i><i></i></div></div>
+          <div class="ko-text" aria-hidden="true">K.O.</div>
+          <div class="actions"><button class="btn go" id="attack" type="button">Simulate attack</button><button class="btn" id="boss-reset" type="button">Reset</button></div>
+        </div>
+        <div class="boss-log">
+          <p class="label" style="margin:0"><span>Mission</span><span>White belt</span></p>
+          <p style="margin:0;color:var(--dim);font-size:0.93rem">A still gig poster is boring. Bring it to life using only CSS: aurora background, film grain, a cascading headline, a shimmering date and a ticker of band names.</p>
+          <ol id="boss-obj"></ol>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="curriculum">
+  <section id="rules">
     <div class="wrap">
-      <p class="eyebrow">The curriculum · 32 challenges</p>
-      <h2>From a hover line to a shader</h2>
-      <p class="lede">Each belt leans on one part of the craft, and every belt reuses what came before. The order is the order I’d teach it: CSS first, because most award-site polish is CSS; then scroll; then the animation loop; then canvas and shaders.</p>
-      <div class="belts" id="belts"></div>
-    </div>
-  </section>
-
-  <section id="hood">
-    <div class="wrap">
-      <p class="eyebrow">Under the hood</p>
-      <h2>How checks work</h2>
-      <p class="lede">Your code runs in a sandboxed preview frame. Before it runs, a small prelude counts the APIs that matter, such as animation frames, <code>element.animate()</code>, view transitions, canvas contexts and shader compiles. Then each check inspects the live page.</p>
-      <div class="hood">
-        <div class="card">
-          <h3>Style checks</h3>
-          <p>Read computed styles and walk your stylesheet, including rules inside media queries and nesting.</p>
-<pre class="code"><span class="c">// Border Beam</span>
-<span class="k">label</span>: <span class="s">'The angle is a registered @property'</span>,
-<span class="k">run</span>: c =&gt; /@property\s+--/.test(c.css)</pre>
-        </div>
-        <div class="card">
-          <h3>Interaction checks</h3>
-          <p>A virtual pointer hovers, moves, presses and drags, then measures where elements ended up.</p>
-<pre class="code"><span class="c">// Magnetic Button</span>
-c.move(btn.x + 40, btn.y)
-<span class="k">await</span> c.wait(<span class="s">400</span>)
-<span class="k">return</span> c.matrix(btn).x &gt; <span class="s">4</span></pre>
-        </div>
-        <div class="card">
-          <h3>Pixel checks</h3>
-          <p>For canvas and WebGL, fingerprint the pixels over time and look for shader errors.</p>
-<pre class="code"><span class="c">// Flow Field</span>
-<span class="k">const</span> a = c.canvasPrint(canvas)
-<span class="k">await</span> c.wait(<span class="s">600</span>)
-<span class="k">return</span> printDiff(a, c.canvasPrint(canvas)) &gt; <span class="s">2</span></pre>
-        </div>
+      <p class="kicker">Rulebook</p>
+      <h2>Stars, XP, Ki and loot</h2>
+      <p class="lede">The checker can prove the technique is there, but only you can judge the feel, so stars reward both. Everything else is there to keep you coming back.</p>
+      <div class="rulegrid">
+        <div class="rule"><span class="ico" style="color:var(--coin)">★</span><h3>Technique</h3><p>Pass every objective. This clears the stage and counts toward opening the boss gate.</p></div>
+        <div class="rule"><span class="ico" style="color:var(--coin)">★★</span><h3>Feel</h3><p>Compare against the target and tick every look-and-feel line. Honour system.</p></div>
+        <div class="rule"><span class="ico" style="color:var(--coin)">★★★</span><h3>Solo</h3><p>Clear it without loading the solution. Hints are fine.</p></div>
+        <div class="rule"><span class="ico" style="color:var(--xp)">XP</span><h3>Experience</h3><p>Worth 60 per ★★★ stage on the white belt, up to 380 on the black belt. Bosses pay double. XP raises your level and title.</p></div>
+        <div class="rule"><span class="ico" style="color:var(--coin)">◆</span><h3>Ki</h3><p>Earn 1 Ki per star and 5 per boss. Spend 1 Ki per hint. Loading the solution is free but caps the stage at ★★.</p></div>
+        <div class="rule"><span class="ico" style="color:var(--b-green)">⏱</span><h3>Par time</h3><p>Every stage has a par. Beat it for +20% XP, and set personal bests on replays.</p></div>
       </div>
-      <ul class="rules">
-        <li><b>Comments are stripped</b> before code checks, so a TODO note never passes anything.</li>
-        <li><b>Unsupported features are skipped</b>, not failed. If your browser lacks scroll-driven animations, that check steps aside.</li>
-        <li><b>Every challenge is verified</b> by an automated test: the reference solution must pass all of its checks, and the starter must fail at least one.</li>
-        <li><b>Images are generated</b> on a canvas at startup, so <code>assets/1.jpg</code> to <code>assets/8.jpg</code> just work in your code, with no downloads.</li>
-      </ul>
+
+      <h3 style="margin-top:56px" class="px">Level titles</h3>
+      <div class="ladder" id="ladder"></div>
+
+      <h3 style="margin-top:56px" class="px">Belt loot · installed into the dojo</h3>
+      <p class="lede">Every belt you earn installs one of its effects into the game itself, so the dojo gets fancier as you get better.</p>
+      <div class="loot-table">
+        <table>
+          <thead><tr><th>Belt</th><th>Boss</th><th>Loot</th></tr></thead>
+          <tbody id="loot"></tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-top:56px" class="px">Achievements · a sample</h3>
+      <div class="ach" id="ach"></div>
+
+      <h3 style="margin-top:56px" class="px">Daily bounties</h3>
+      <p class="lede">Each day brings a cleared stage with a twist. Bounties pay Ki and XP, and they make you solve a familiar effect a new way.</p>
+      <div class="bounties">
+        <div class="bounty"><span class="mod">Monochrome</span><h3>Shimmer Type</h3><p>Use one hue only. The shine has to come from lightness alone.</p><div class="loot-row"><span class="loot ki">+3 Ki</span><span class="loot xp">+40 XP</span></div></div>
+        <div class="bounty"><span class="mod">Haiku</span><h3>Endless Marquee</h3><p>17 lines of CSS or fewer, blank lines included.</p><div class="loot-row"><span class="loot ki">+3 Ki</span><span class="loot xp">+40 XP</span></div></div>
+        <div class="bounty"><span class="mod">Speedrun</span><h3>Magnetic Button</h3><p>Clear it in half the par time, from a blank starter.</p><div class="loot-row"><span class="loot ki">+5 Ki</span><span class="loot xp">+80 XP</span></div></div>
+      </div>
     </div>
   </section>
 
-  <section id="decisions">
+  <section id="decide">
     <div class="wrap">
-      <p class="eyebrow">For your review</p>
-      <h2>Decisions I made, and you can change</h2>
+      <p class="kicker">Your call</p>
+      <h2>Decisions to confirm</h2>
       <div class="decisions">
-        <div class="decision"><div><span class="pick">Current choice</span><h3>A separate app in the Craftpilot repo</h3></div><p>It lives in <code>dojo/</code> and shares the repo’s React, TypeScript and Vite setup. Your Craftpilot app in <code>src/</code> is untouched. Run it with <code>npm run dojo</code>. It can move to its own repository later.</p></div>
-        <div class="decision"><div><span class="pick">Current choice</span><h3>Vanilla only, no GSAP or Three.js</h3></div><p>You learn what the libraries do for you: lerp, easing, FLIP, raw WebGL. A later “library belt” could redo the boss with GSAP and Three.js.</p></div>
-        <div class="decision"><div><span class="pick">Current choice</span><h3>Soft gating with a free roam switch</h3></div><p>3 clears open the next belt, and a settings toggle opens everything. Tell me if you’d rather have strict order or everything open from the start.</p></div>
-        <div class="decision"><div><span class="pick">Current choice</span><h3>Honour-system stars for feel</h3></div><p>Automated checks gate the first star only. Visual matching is your call via the compare wipe. A pixel-diff score against the target is possible, but it would punish creative variations.</p></div>
-        <div class="decision"><div><span class="pick">Current choice</span><h3>Hosted as a private artifact, runnable locally</h3></div><p>The finished app will publish as one self-contained page you can open on any device, and it also runs from the repo with <code>npm run dojo</code>.</p></div>
+        <div class="decision"><div><span class="pick">Changed for gaming</span><h3>4 stages plus a boss per belt</h3></div><p>35 stages instead of the earlier 32. Each former stand-alone combo effect (Aurora Grain, Gooey Menu, Pinned Gallery, Lerp Cursor and so on) is folded into its belt’s boss.</p></div>
+        <div class="decision"><div><span class="pick">Changed for gaming</span><h3>Ki economy replaces the hint penalty</h3></div><p>Hints cost Ki you earned, instead of trimming XP. Running out of Ki means replaying stages for better stars or doing a bounty.</p></div>
+        <div class="decision"><div><span class="pick">Current choice</span><h3>Sound effects on by default</h3></div><p>8-bit blips for hits, misses, stars and level-ups, made in the browser with no audio files. The SFX switch in the HUD turns them off.</p></div>
+        <div class="decision"><div><span class="pick">Current choice</span><h3>A separate app in the Craftpilot repo</h3></div><p>It lives in <code>dojo/</code> and shares the React, TypeScript and Vite setup. Your Craftpilot app in <code>src/</code> stays untouched.</p></div>
+        <div class="decision"><div><span class="pick">Current choice</span><h3>Vanilla only</h3></div><p>No GSAP or Three.js, so you learn what those libraries do for you. A bonus “library dojo” could come later.</p></div>
+        <div class="decision"><div><span class="pick">Current choice</span><h3>Progress saved in your browser</h3></div><p>Progress lives on your device, with export and import codes to move a save.</p></div>
       </div>
 
-      <p class="eyebrow" style="margin-top:48px">Research sources</p>
+      <p class="kicker" style="margin-top:56px">Research sources</p>
       <ul class="sources">
         <li><a href="https://tympanus.net/codrops/2026/10/" target="_blank" rel="noopener">Codrops, October 2026</a>: scroll-driven typography trails</li>
         <li><a href="https://tympanus.net/codrops/2026/08/" target="_blank" rel="noopener">Codrops, August 2026</a>: mouse-following lens with GLSL</li>
-        <li><a href="https://tympanus.net/codrops/2026/03/" target="_blank" rel="noopener">Codrops, March 2026</a>: scroll-reactive galleries and SVG-mask image transitions</li>
+        <li><a href="https://tympanus.net/codrops/2026/03/" target="_blank" rel="noopener">Codrops, March 2026</a>: scroll-reactive galleries and SVG-mask transitions</li>
         <li><a href="https://tympanus.net/codrops/2025/12/29/2025-a-very-special-year-in-review/" target="_blank" rel="noopener">Codrops: 2025 year in review</a></li>
-        <li><a href="https://tympanus.net/codrops/demos/page/2/?tag=webgl" target="_blank" rel="noopener">Codrops WebGL demos</a>: fluid distortion hover, infinite grids, image trails</li>
+        <li><a href="https://tympanus.net/codrops/demos/page/2/?tag=webgl" target="_blank" rel="noopener">Codrops WebGL demos</a>: fluid distortion, infinite grids, image trails</li>
         <li><a href="https://webflow.com/blog/web-design-trends-2026" target="_blank" rel="noopener">Webflow: 8 web design trends to watch in 2026</a></li>
         <li><a href="https://developer.chrome.com/blog/scroll-triggered-animations" target="_blank" rel="noopener">Chrome: scroll-triggered animations</a></li>
-        <li><a href="https://www.webkit.org/blog/17101/a-guide-to-scroll-driven-animations-with-just-css/" target="_blank" rel="noopener">WebKit: a guide to scroll-driven animations with just CSS</a></li>
+        <li><a href="https://www.webkit.org/blog/17101/a-guide-to-scroll-driven-animations-with-just-css/" target="_blank" rel="noopener">WebKit: scroll-driven animations with just CSS</a></li>
       </ul>
     </div>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">FX Dojo blueprint · the build is in progress in the Craftpilot repository, on branch <code>claude/dazzling-fermat-3zdjy2</code>.</div>
-</footer>
+<footer><div class="wrap">FX Dojo blueprint · building in the Craftpilot repository on branch <code>claude/dazzling-fermat-3zdjy2</code>.</div></footer>
+
+<dialog class="clear" id="clear" aria-labelledby="clear-title">
+  <div class="clear-card">
+    <p class="px" style="margin:0;color:var(--dim);font-size:12px">Stage 1-1 · Underline Sweep</p>
+    <h3 id="clear-title">Stage clear!</h3>
+    <div class="big-stars" id="big-stars"><i>★</i><i>★</i><i>★</i></div>
+    <div class="rewards">
+      <div class="reward xp"><b id="r-xp">+0</b><span>XP</span></div>
+      <div class="reward ki"><b id="r-ki">+0</b><span>Ki</span></div>
+      <div class="reward time"><b id="r-time">00:00</b><span id="r-par">Par 15:00</span></div>
+    </div>
+    <div class="levelup" id="levelup" hidden>Level up! Lv 7</div>
+    <p class="clear-note" id="clear-note"></p>
+    <div class="actions" style="justify-content:center">
+      <button class="btn" id="replay" type="button">Replay</button>
+      <button class="btn go" id="next" type="button">World map</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
 
 <script>
 (function () {
-  // ---------- Curriculum ----------
-  var BELTS = [
-    { id: 'white', name: 'White belt', theme: 'Pure CSS', xp: 60, blurb: 'Transitions, keyframes, gradients and stagger. No JavaScript.', items: [
-      ['Underline Sweep', 'Nav line enters from the left, exits to the right.', 'css'],
-      ['Shimmer Type', 'Gradient text with a sweeping band of light.', 'css'],
-      ['Letter Cascade', 'Letters rise out of a mask with a stagger.', 'css'],
-      ['Endless Marquee', 'Seamless ticker, faded edges, pauses on hover.', 'css'],
-      ['Aurora Grain', 'Blurred drifting blobs under SVG film grain.', 'css svg'] ] },
-    { id: 'yellow', name: 'Yellow belt', theme: 'CSS power tools', xp: 90, blurb: '@property, clip-path, blend modes, 3D and SVG filters.', items: [
-      ['Border Beam', 'A light beam circling a card’s border.', 'css'],
-      ['Clip Reveal', 'Images and captions unmask on hover with clip-path.', 'css'],
-      ['Difference Blend', 'A headline that inverts over moving shapes.', 'css'],
-      ['Flip Card 3D', 'Perspective flip with layered depth.', 'css'],
-      ['Gooey Menu', 'Buttons that melt apart with an SVG goo filter.', 'css svg'] ] },
-    { id: 'orange', name: 'Orange belt', theme: 'Scroll & SVG', xp: 130, blurb: 'Scroll-driven timelines, sticky stacks and drawn lines.', items: [
-      ['Scroll Story', 'Reading progress bar and view-timeline reveals.', 'css'],
-      ['Stacking Cards', 'Sticky cards that shrink as the next one lands.', 'css'],
-      ['Signature Draw', 'SVG strokes that draw themselves in sequence.', 'svg css'],
-      ['Liquid Button', 'Turbulence distortion that wobbles on hover.', 'svg js'],
-      ['Pinned Gallery', 'Vertical scroll drives a horizontal track.', 'css'] ] },
-    { id: 'green', name: 'Green belt', theme: 'Pointer & JS motion', xp: 170, blurb: 'The animation loop and lerp, the core of every effect.', items: [
-      ['Spotlight Cards', 'A glow that follows the cursor across a grid.', 'js css'],
-      ['Magnetic Button', 'A button pulled toward the pointer, springing back.', 'js'],
-      ['Holo Tilt', '3D tilt with glare and holographic foil.', 'js css'],
-      ['Text Scramble', 'Words decode through random glyphs on hover.', 'js'],
-      ['Lerp Cursor', 'A trailing custom cursor that grows over links.', 'js'] ] },
-    { id: 'blue', name: 'Blue belt', theme: 'JS systems', xp: 230, blurb: 'State, physics and layout animation at scale.', items: [
-      ['Image Trail', 'Images spawn and fade along the pointer’s path.', 'js'],
-      ['FLIP Expand', 'A thumbnail grows into a full-screen view.', 'js'],
-      ['View Transition Gallery', 'Shared-element morphs with startViewTransition.', 'js css'],
-      ['Infinite Drag Grid', 'Drag in any direction forever, with inertia.', 'js'],
-      ['Smooth Scroll Skew', 'Lerped scrolling with velocity skew and parallax.', 'js'] ] },
-    { id: 'purple', name: 'Purple belt', theme: 'Canvas 2D', xp: 290, blurb: 'Thousands of particles and pixels at 60fps.', items: [
-      ['Dot Field', 'A dot grid that parts around the cursor.', 'canvas'],
-      ['Particle Text', 'A word assembled from particles that scatter.', 'canvas'],
-      ['Flow Field', 'Particles drifting along a noise field, leaving trails.', 'canvas'],
-      ['Pixel Dissolve', 'Image transitions through a pixelated mosaic.', 'canvas'] ] },
-    { id: 'black', name: 'Black belt', theme: 'Shaders & the boss', xp: 380, blurb: 'Raw WebGL, then everything at once.', items: [
-      ['Shader Gradient', 'A living gradient from a fragment shader and noise.', 'webgl'],
-      ['Liquid Lens', 'Image distortion and RGB split around the cursor.', 'webgl'],
-      ['Boss: Launch Day', 'Preloader, split-text hero, shader background, magnetic CTA and custom cursor.', 'combo', true] ] }
-  ];
-  var LABEL = { css: 'CSS', svg: 'SVG', js: 'JS', canvas: 'Canvas', webgl: 'WebGL', combo: 'Combo' };
-  var host = document.getElementById('belts');
-  BELTS.forEach(function (b) {
-    var row = document.createElement('article');
-    row.className = 'beltrow';
-    row.dataset.belt = b.id;
-    row.style.setProperty('--c', 'var(--belt-' + b.id + ')');
-    var meta = '<div class="beltmeta"><h3>' + b.name + '</h3><div class="theme">' + b.theme + '</div><p>' + b.blurb + '</p><div class="xp">' + b.xp + ' XP per ★★★ clear</div></div>';
-    var tiles = b.items.map(function (it) {
-      var tags = it[2].split(' ').map(function (t) { return '<span class="tag ' + t + '">' + LABEL[t] + '</span>'; }).join('');
-      return '<div class="tile' + (it[3] ? ' boss' : '') + '"><h4>' + it[0] + '</h4><p>' + it[1] + '</p><div class="tags">' + tags + '</div></div>';
-    }).join('');
-    row.innerHTML = meta + '<div class="tiles">' + tiles + '</div>';
-    host.appendChild(row);
-  });
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  // ---------- Live round ----------
+  // ---------- Sound (WebAudio, starts after the first click) ----------
+  var sfxOn = true, actx = null;
+  function tone(freqs, dur, type, gain) {
+    if (!sfxOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      var t = actx.currentTime;
+      freqs.forEach(function (f, i) {
+        var o = actx.createOscillator(), g = actx.createGain();
+        o.type = type || 'square';
+        o.frequency.setValueAtTime(f, t + i * dur);
+        g.gain.setValueAtTime(gain || 0.05, t + i * dur);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + (i + 1) * dur);
+        o.connect(g); g.connect(actx.destination);
+        o.start(t + i * dur); o.stop(t + (i + 1) * dur + 0.02);
+      });
+    } catch (e) {}
+  }
+  var SFX = {
+    blip: function () { tone([880], 0.05); },
+    hit: function () { tone([660, 990], 0.06); },
+    miss: function () { tone([180, 120], 0.09, 'sawtooth', 0.04); },
+    star: function () { tone([1046, 1318], 0.07, 'triangle', 0.07); },
+    coin: function () { tone([988, 1319], 0.06); },
+    clear: function () { tone([523, 659, 784, 1046], 0.1, 'square', 0.05); },
+    level: function () { tone([523, 659, 784, 1046, 784, 1046, 1318], 0.08, 'square', 0.05); },
+    boss: function () { tone([110, 90], 0.12, 'sawtooth', 0.05); }
+  };
+  $('sfx').addEventListener('click', function () {
+    sfxOn = !sfxOn;
+    this.textContent = sfxOn ? 'SFX on' : 'SFX off';
+    this.setAttribute('aria-pressed', String(sfxOn));
+    SFX.blip();
+  });
+  $('start').addEventListener('click', function () { SFX.clear(); });
+
+  // ---------- Player (sample save) ----------
+  var TITLES = [[1, 'Novice'], [3, 'Pixel Pusher'], [6, 'Keyframer'], [10, 'Motion Maker'], [15, 'Effect Smith'], [20, 'Shader Mage'], [25, 'Creative Technologist'], [30, 'Sensei']];
+  function titleFor(lv) { var t = TITLES[0][1]; TITLES.forEach(function (r) { if (lv >= r[0]) t = r[1]; }); return t; }
+  var player = { lv: 6, xp: 470, need: 500, ki: 12 };
+  function renderHud() {
+    $('hud-lv').textContent = player.lv;
+    $('hud-title').textContent = 'Lv ' + player.lv + ' · ' + titleFor(player.lv);
+    $('hud-xp-text').textContent = player.xp + ' / ' + player.need;
+    $('hud-xp').style.width = Math.min(100, player.xp / player.need * 100) + '%';
+    $('hud-ki').textContent = player.ki;
+  }
+  function gainXp(n) {
+    player.xp += n;
+    var levelled = false;
+    while (player.xp >= player.need) { player.xp -= player.need; player.lv++; player.need = Math.round(player.need * 1.15 / 10) * 10; levelled = true; }
+    renderHud();
+    return levelled;
+  }
+  renderHud();
+
+  // ---------- Toasts ----------
+  function toast(title, text, seal) {
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.innerHTML = '<div class="seal">' + esc(seal || '★') + '</div><div><b>' + esc(title) + '</b><span>' + esc(text) + '</span></div>';
+    $('toasts').appendChild(el);
+    setTimeout(function () { el.remove(); }, 3300);
+  }
+
+  // ---------- Confetti ----------
+  var cv = $('confetti'), cg = cv.getContext('2d'), bits = [], raf = 0;
+  var COLORS = ['#f4f3fb', '#ffd84d', '#ff8a3d', '#3ddc97', '#4d7cff', '#b26bff', '#ff3d8b'];
+  function confetti(n) {
+    if (reduce) return;
+    cv.width = innerWidth; cv.height = innerHeight;
+    for (var i = 0; i < n; i++) bits.push({ x: innerWidth / 2 + (Math.random() - 0.5) * 200, y: innerHeight * 0.45, vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 16 - 4, s: 6 + Math.random() * 6, c: COLORS[i % COLORS.length], r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, life: 1 });
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function tick() {
+    cg.clearRect(0, 0, cv.width, cv.height);
+    bits = bits.filter(function (b) { return b.y < cv.height + 40 && b.life > 0; });
+    bits.forEach(function (b) {
+      b.vy += 0.45; b.vx *= 0.99; b.x += b.vx; b.y += b.vy; b.r += b.vr; b.life -= 0.004;
+      cg.save(); cg.translate(b.x, b.y); cg.rotate(b.r); cg.fillStyle = b.c; cg.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); cg.restore();
+    });
+    raf = bits.length ? requestAnimationFrame(tick) : 0;
+    if (!raf) cg.clearRect(0, 0, cv.width, cv.height);
+  }
+
+  // ---------- World map ----------
+  var BELTS = [
+    { id: 'white', name: 'White', theme: 'Pure CSS', xp: 60, boss: ['The Static Poster', 'A gig poster brought to life: aurora, grain, cascading type, a ticker.', 'css svg'], loot: 'Riso paper editor theme', stages: [
+      ['Underline Sweep', 'Nav line enters from the left, exits to the right.', 'css', 1, 15],
+      ['Shimmer Type', 'Gradient text with a sweeping band of light.', 'css', 1, 15],
+      ['Letter Cascade', 'Letters rise out of a mask with a stagger.', 'css', 2, 20],
+      ['Endless Marquee', 'A seamless ticker with faded edges that pauses on hover.', 'css', 2, 20] ] },
+    { id: 'yellow', name: 'Yellow', theme: 'CSS power tools', xp: 90, boss: ['Mirror Warden', 'A product card that flips in 3D, unmasks its photo and pops a gooey menu.', 'css svg'], loot: 'Border Beam frame on your player card', stages: [
+      ['Border Beam', 'A light beam circling a card’s border with @property.', 'css', 2, 20],
+      ['Clip Reveal', 'Photos and captions unmask on hover with clip-path.', 'css', 2, 20],
+      ['Difference Blend', 'A headline that inverts over moving shapes.', 'css', 2, 20],
+      ['Flip Card 3D', 'A perspective flip with layered depth.', 'css', 3, 25] ] },
+    { id: 'orange', name: 'Orange', theme: 'Scroll & SVG', xp: 130, boss: ['The Scroll Serpent', 'A pinned horizontal story with progress, drawn paths and reveals.', 'css svg'], loot: 'Scroll progress trail on the world map', stages: [
+      ['Scroll Story', 'A reading progress bar and view-timeline reveals.', 'css', 2, 25],
+      ['Stacking Cards', 'Sticky cards that shrink as the next one lands.', 'css', 3, 30],
+      ['Signature Draw', 'SVG strokes that draw themselves in sequence.', 'svg css', 2, 20],
+      ['Liquid Button', 'Turbulence distortion that wobbles on hover.', 'svg js', 3, 25] ] },
+    { id: 'green', name: 'Green', theme: 'Pointer & JS', xp: 170, boss: ['Phantom Cursor', 'A trailing cursor that morphs over magnetic buttons and scrambling links.', 'js css'], loot: 'Lerp cursor across the whole dojo', stages: [
+      ['Spotlight Cards', 'A glow that follows the cursor across a grid.', 'js css', 2, 25],
+      ['Magnetic Button', 'A button pulled toward the pointer that springs back.', 'js', 3, 25],
+      ['Holo Tilt', '3D tilt with glare and holographic foil.', 'js css', 3, 30],
+      ['Text Scramble', 'Words decode through random glyphs on hover.', 'js', 3, 25] ] },
+    { id: 'blue', name: 'Blue', theme: 'JS systems', xp: 230, boss: ['The Endless Gallery', 'Smooth-scrolling, velocity-skewed gallery with FLIP detail views.', 'js css'], loot: 'Image trail on the title screen', stages: [
+      ['Image Trail', 'Images spawn and fade along the pointer’s path.', 'js', 3, 30],
+      ['FLIP Expand', 'A thumbnail grows into a full-screen view.', 'js', 4, 35],
+      ['View Transitions', 'Shared-element morphs with startViewTransition.', 'js css', 3, 30],
+      ['Infinite Drag Grid', 'Drag in any direction forever, with inertia.', 'js', 4, 40] ] },
+    { id: 'purple', name: 'Purple', theme: 'Canvas 2D', xp: 290, boss: ['Swarm Queen', 'A generative poster: particle type riding a flow field, reacting to you.', 'canvas'], loot: 'Particle confetti upgrade', stages: [
+      ['Dot Field', 'A dot grid that parts around the cursor.', 'canvas', 3, 30],
+      ['Particle Text', 'A word assembled from particles that scatter.', 'canvas', 4, 40],
+      ['Flow Field', 'Particles drift along a noise field, leaving trails.', 'canvas', 4, 40],
+      ['Pixel Dissolve', 'An image transition through a pixel mosaic.', 'canvas', 4, 35] ] },
+    { id: 'black', name: 'Black', theme: 'Shaders', xp: 380, boss: ['The Jury', 'Launch Day: preloader, split-text hero, shader background, magnetic CTA, custom cursor.', 'combo'], loot: 'Shader title screen and the Sensei title', stages: [
+      ['Shader Gradient', 'A living gradient from a fragment shader and noise.', 'webgl', 4, 40],
+      ['Liquid Lens', 'Image distortion and RGB split around the cursor.', 'webgl', 5, 50],
+      ['Noise Dissolve', 'Two images dissolving through a noise threshold.', 'webgl', 5, 45],
+      ['Metaball Goo', 'Signed-distance blobs that merge and chase the cursor.', 'webgl', 5, 50] ] }
+  ];
+  var SAVE = { white: [3, 3, 2, 3, 2], yellow: [3, 1, 0, 0, 0] };
+  var LABEL = { css: 'CSS', svg: 'SVG', js: 'JS', canvas: 'Canvas', webgl: 'WebGL', combo: 'Combo' };
+  function stateOf(beltIdx, i) {
+    var b = BELTS[beltIdx], s = SAVE[b.id];
+    if (s && s[i] > 0) return 'done';
+    if (b.id === 'yellow' && i === 2) return 'now';
+    return 'lock';
+  }
+  var current = 1, picked = 2;
+  var zonesEl = $('zones'), mapEl = $('map'), intelEl = $('intel');
+  BELTS.forEach(function (b, i) {
+    var z = document.createElement('button');
+    z.className = 'zone'; z.type = 'button'; z.setAttribute('role', 'tab'); z.dataset.belt = b.id;
+    z.style.setProperty('--c', b.id === 'black' ? 'var(--hot)' : 'var(--b-' + b.id + ')');
+    var cleared = (SAVE[b.id] || []).filter(function (x) { return x > 0; }).length;
+    z.innerHTML = '<i></i><b>' + b.name + ' belt</b><span>' + b.theme + ' · ' + cleared + '/5</span>';
+    z.addEventListener('click', function () { current = i; picked = 0; SFX.blip(); drawMap(); });
+    zonesEl.appendChild(z);
+  });
+  function points(w, h) {
+    if (w < 640) {
+      var rows = 5, step = (h - 100) / (rows - 1);
+      return [0, 1, 2, 3, 4].map(function (i) { return { x: w * (i % 2 ? 0.7 : 0.3), y: 70 + i * step }; });
+    }
+    return [[0.1, 0.66], [0.3, 0.34], [0.5, 0.68], [0.69, 0.36], [0.87, 0.58]].map(function (p) { return { x: p[0] * w, y: p[1] * h }; });
+  }
+  function drawMap() {
+    var b = BELTS[current];
+    zonesEl.querySelectorAll('.zone').forEach(function (z, i) { z.setAttribute('aria-selected', String(i === current)); });
+    var w = mapEl.clientWidth, narrow = w < 640, h = narrow ? 620 : 400;
+    mapEl.style.height = h + 'px';
+    mapEl.className = 'map zone-' + b.id;
+    mapEl.style.setProperty('--c', b.id === 'black' ? 'var(--hot)' : 'var(--b-' + b.id + ')');
+    var pts = points(w, h);
+    var d = 'M' + pts.map(function (p) { return p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join(' L');
+    var doneUpTo = -1;
+    for (var i = 0; i < 5; i++) if (stateOf(current, i) === 'done') doneUpTo = i;
+    var dDone = doneUpTo > 0 ? 'M' + pts.slice(0, doneUpTo + 1).map(function (p) { return p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join(' L') : '';
+    var html = '<div class="zone-title">' + b.name + ' belt</div><svg aria-hidden="true"><path class="path" d="' + d + '"/>' + (dDone ? '<path class="path-done" d="' + dDone + '"/>' : '') + '</svg>';
+    var items = b.stages.concat([[b.boss[0], b.boss[1], b.boss[2], 5, 45]]);
+    items.forEach(function (it, i) {
+      var s = stateOf(current, i), boss = i === 4;
+      var stars = (SAVE[b.id] || [])[i] || 0;
+      var label = boss ? 'Boss' : (current + 1) + '-' + (i + 1);
+      html += '<button class="node' + (boss ? ' boss' : '') + '" type="button" data-i="' + i + '" data-s="' + s + '" aria-pressed="' + (i === picked) + '" aria-label="' + esc((boss ? 'Boss: ' : 'Stage ' + label + ': ') + it[0] + ', ' + (s === 'done' ? stars + ' stars' : s === 'now' ? 'next up' : 'locked')) + '" style="left:' + pts[i].x + 'px;top:' + pts[i].y + 'px">' +
+        (s === 'lock' ? (boss ? '☠' : '<svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><rect x="2" y="9" width="14" height="10" fill="currentColor"/><path d="M5 9V6a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="3" fill="none"/></svg>') : (boss ? '<span style="margin-top:8px">☠</span>' : label)) +
+        (s === 'done' ? '<span class="st">' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + '</span>' : '') + '</button>';
+      if (s === 'now') html += '<div class="you" style="left:' + pts[i].x + 'px;top:' + pts[i].y + 'px">You</div>';
+    });
+    mapEl.innerHTML = html;
+    mapEl.querySelectorAll('.node').forEach(function (n) {
+      n.addEventListener('click', function () { picked = +n.dataset.i; SFX.blip(); drawMap(); });
+    });
+    renderIntel();
+  }
+  function renderIntel() {
+    var b = BELTS[current], boss = picked === 4;
+    var it = boss ? [b.boss[0], b.boss[1], b.boss[2], 5, 45] : b.stages[picked];
+    var s = stateOf(current, picked);
+    var xp = boss ? b.xp * 2 : b.xp;
+    var pips = ''; for (var i = 1; i <= 5; i++) pips += '<i class="' + (i <= it[3] ? 'on' : '') + '"></i>';
+    var tags = it[2].split(' ').map(function (t) { return '<span class="tag ' + t + '">' + LABEL[t] + '</span>'; }).join('');
+    var status = s === 'done' ? 'Cleared · ' + '★'.repeat((SAVE[b.id] || [])[picked]) : s === 'now' ? 'Next up' : boss ? 'Gate opens after 3 clears' : 'Locked';
+    var play = current === 0 && picked === 0 ? '<a class="btn go" href="#play">Play stage 1-1</a>' : '<button class="btn" type="button" disabled>' + (s === 'lock' ? 'Locked' : 'Playable in the full game') + '</button>';
+    intelEl.innerHTML = '<span class="code-name">' + (boss ? b.name + ' belt · Boss' : 'Stage ' + (current + 1) + '-' + (picked + 1)) + ' · ' + status + '</span>' +
+      '<h3>' + esc(it[0]) + '</h3><p>' + esc(it[1]) + '</p><div class="tags">' + tags + '</div>' +
+      '<div class="pips">Difficulty&nbsp;' + pips + '</div>' +
+      '<div class="loot-row"><span class="loot xp">' + xp + ' XP</span><span class="loot ki">' + (boss ? 5 : 3) + ' Ki</span><span class="loot time">Par ' + it[4] + ':00</span></div>' +
+      (boss ? '<p>Loot: <b style="color:var(--text)">' + esc(b.loot) + '</b></p>' : '') + play;
+  }
+  drawMap();
+  var rz; addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(drawMap, 120); });
+
+  // ---------- Playable stage ----------
   var HTML = '<nav class="nav"><a href="#" class="link">Work</a><a href="#" class="link">Studio</a><a href="#" class="link">Journal</a><a href="#" class="link">Contact</a></nav>';
   var BASE = 'body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f1efe8;color:#1b1a2e;font:600 clamp(1.3rem,3.4vw,2rem)/1.2 system-ui,sans-serif}\n.nav{display:flex;flex-wrap:wrap;gap:1em;padding:1rem}\n';
-  var STARTER = [
-    '.link {',
-    '  color: inherit;',
-    '  /* TODO: remove the default underline',
-    '     and draw your own line */',
-    '}',
-    '',
-    '/* TODO: the hover and focus state */',
-    ''
-  ].join('\n');
-  var SOLUTION = [
-    '.link {',
-    '  color: inherit;',
-    '  text-decoration: none;',
-    '  padding-bottom: 0.15em;',
-    '  background: linear-gradient(currentColor 0 0)',
-    '    no-repeat right bottom / 0% 3px;',
-    '  transition: background-size .5s cubic-bezier(.7,0,.2,1);',
-    '}',
-    '',
-    '.link:hover,',
-    '.link:focus-visible {',
-    '  background-size: 100% 3px;',
-    '  background-position: left bottom;',
-    '}',
-    ''
-  ].join('\n');
-  var HINTS = [
-    'A gradient can be a solid line: linear-gradient(currentColor 0 0). Give it no-repeat and a size of 0% 3px.',
-    'Transition background-size. On hover, set it to 100% 3px.',
-    'The direction trick: rest at background-position: right bottom, hover at left bottom.'
-  ];
+  var STARTER = ['.link {', '  color: inherit;', '  /* TODO: remove the default underline', '     and draw your own line */', '}', '', '/* TODO: the hover and focus state */', ''].join('\n');
+  var SOLUTION = ['.link {', '  color: inherit;', '  text-decoration: none;', '  padding-bottom: 0.15em;', '  background: linear-gradient(currentColor 0 0)', '    no-repeat right bottom / 0% 3px;', '  transition: background-size .5s cubic-bezier(.7,0,.2,1);', '}', '', '.link:hover,', '.link:focus-visible {', '  background-size: 100% 3px;', '  background-position: left bottom;', '}', ''].join('\n');
+  var HINTS = ['A gradient can be a solid line: linear-gradient(currentColor 0 0). Give it no-repeat and a size of 0% 3px.', 'Transition background-size. On hover, set it to 100% 3px.', 'The direction trick: rest at background-position: right bottom, hover at left bottom.'];
 
-  var editor = document.getElementById('css');
-  var yours = document.getElementById('yours');
-  var target = document.getElementById('target');
-  var checksEl = document.getElementById('checks');
-  var revealed = false;
-  var hintsUsed = 0;
-  var passed = false;
+  var editor = $('css'), yours = $('yours'), target = $('target');
+  var revealed = false, hintsUsed = 0, passed = false, claimed = false, started = 0, ticking = 0, finalTime = 0;
 
-  function doc(css) {
-    return '<!doctype html><html><head><meta charset="utf-8"><style>' + BASE + css + '</style></head><body>' + HTML + '</body></html>';
-  }
-  function strip(s) { return s.replace(/\/\*[\s\S]*?\*\//g, ''); }
+  function doc(css) { return '<!doctype html><html><head><meta charset="utf-8"><style>' + BASE + css + '</style></head><body>' + HTML + '</body></html>'; }
   function rules(d) {
     var out = [];
-    function walk(list) {
-      if (!list) return;
-      for (var i = 0; i < list.length; i++) {
-        var r = list[i];
-        if (r.selectorText) out.push(r);
-        if (r.cssRules) walk(r.cssRules);
-      }
-    }
-    for (var i = 0; i < d.styleSheets.length; i++) { try { walk(d.styleSheets[i].cssRules); } catch (e) {} }
+    (function walkAll() {
+      function walk(list) { if (!list) return; for (var i = 0; i < list.length; i++) { var r = list[i]; if (r.selectorText) out.push(r); if (r.cssRules) walk(r.cssRules); } }
+      for (var i = 0; i < d.styleSheets.length; i++) { try { walk(d.styleSheets[i].cssRules); } catch (e) {} }
+    })();
     return out;
   }
-  function hasRule(d, re, prop) {
-    return rules(d).some(function (r) { return re.test(r.selectorText) && (!prop || r.style.getPropertyValue(prop) !== ''); });
-  }
+  function hasRule(d, re, prop) { return rules(d).some(function (r) { return re.test(r.selectorText) && (!prop || r.style.getPropertyValue(prop) !== ''); }); }
   var CHECKS = [
     { label: 'The browser underline is gone', run: function (w, d) { return w.getComputedStyle(d.querySelector('.link')).textDecorationLine === 'none'; } },
     { label: 'Links have a transition', run: function (w, d) { return w.getComputedStyle(d.querySelector('.link')).transitionDuration.split(',').some(function (x) { return parseFloat(x) > 0; }); } },
     { label: 'A :hover rule changes the line’s size or scale', run: function (w, d) { return hasRule(d, /:hover/, 'background-size') || hasRule(d, /:hover/, 'transform') || hasRule(d, /:hover/, 'scale'); } },
     { label: 'Keyboard focus gets the effect too', run: function (w, d) { return hasRule(d, /:focus-visible/); } }
   ];
-
-  function renderChecks(states) {
-    checksEl.innerHTML = '';
+  function renderObjectives(states) {
+    var ul = $('objectives'); ul.innerHTML = '';
+    var n = 0;
     CHECKS.forEach(function (c, i) {
-      var li = document.createElement('li');
       var s = states ? states[i] : 'idle';
-      li.dataset.s = s;
-      li.innerHTML = '<span class="dot" aria-hidden="true">' + (s === 'pass' ? '✓' : s === 'fail' ? '✕' : '') + '</span><span>' + c.label + '<span style="position:absolute;left:-9999px"> (' + s + ')</span></span>';
-      checksEl.appendChild(li);
+      if (s === 'pass') n++;
+      var li = document.createElement('li'); li.dataset.s = s;
+      li.innerHTML = '<span class="box" aria-hidden="true">' + (s === 'pass' ? '✓' : s === 'fail' ? '✕' : '') + '</span><span>' + c.label + '<span style="position:absolute;left:-9999px"> (' + s + ')</span></span>';
+      ul.appendChild(li);
     });
+    $('obj-count').textContent = n + ' / ' + CHECKS.length;
   }
+  function fmt(ms) { var s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+  function startClock() {
+    if (started) return;
+    started = Date.now();
+    ticking = setInterval(function () { $('clock').textContent = fmt(Date.now() - started); }, 250);
+  }
+  function stopClock() { clearInterval(ticking); finalTime = started ? Date.now() - started : 0; }
 
   var timer;
   function load() {
-    var src = doc(editor.value);
     try { localStorage.setItem('fxdojo-review-css', editor.value); } catch (e) {}
-    return new Promise(function (resolve) {
-      yours.onload = function () { resolve(); };
-      yours.srcdoc = src;
-    });
+    return new Promise(function (resolve) { yours.onload = function () { resolve(); }; yours.srcdoc = doc(editor.value); });
   }
-  editor.addEventListener('input', function () {
-    clearTimeout(timer);
-    timer = setTimeout(load, 350);
-  });
+  editor.addEventListener('input', function () { startClock(); clearTimeout(timer); timer = setTimeout(load, 350); });
   editor.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); attack(); return; }
     if (e.key === 'Tab' && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey) {
       e.preventDefault();
       var s = editor.selectionStart, en = editor.selectionEnd;
@@ -712,87 +880,205 @@ c.move(btn.x + 40, btn.y)
     }
   });
 
-  function score() {
-    var feel = [1, 2, 3].every(function (n) { return document.getElementById('feel-' + n).checked; });
-    var stars = 0;
-    if (passed) { stars = 1; if (feel) stars = 2; if (feel && !revealed) stars = 3; }
-    var xp = Math.round(60 * stars / 3 * Math.max(0.5, 1 - hintsUsed * 0.1));
-    var el = document.getElementById('stars');
-    el.innerHTML = '<b>' + '★'.repeat(stars) + '</b>' + '★'.repeat(3 - stars);
-    el.setAttribute('aria-label', stars + ' of 3 stars');
-    document.getElementById('xp').textContent = xp + ' XP';
-    var note = !passed ? 'Pass every check to earn the first star.'
-      : !feel ? 'Now compare with the target and tick the look-and-feel list.'
-      : revealed ? 'Cleared with the solution loaded, so ★★ is the cap.'
-      : 'Clean clear.' + (hintsUsed ? ' ' + hintsUsed + ' hint' + (hintsUsed > 1 ? 's' : '') + ' used: −' + hintsUsed * 10 + '% XP.' : '');
-    document.getElementById('score-note').textContent = note;
+  function floaty(text, anchor, color) {
+    var a = $('arena'), r = anchor.getBoundingClientRect(), ar = a.getBoundingClientRect();
+    var f = document.createElement('div'); f.className = 'floaty'; f.textContent = text;
+    if (color) f.style.color = color;
+    f.style.left = (r.right - ar.left - 60) + 'px'; f.style.top = (r.top - ar.top - 4) + 'px';
+    a.appendChild(f); setTimeout(function () { f.remove(); }, 950);
   }
-  [1, 2, 3].forEach(function (n) { document.getElementById('feel-' + n).addEventListener('change', score); });
+  function feelOk() { return [1, 2, 3].every(function (n) { return $('feel-' + n).checked; }); }
+  function updateClaim() {
+    var btn = $('claim');
+    btn.disabled = !passed || claimed;
+    btn.className = passed && !claimed ? 'btn coin' : 'btn';
+    btn.textContent = claimed ? 'Rewards claimed' : passed ? (feelOk() ? 'Claim rewards' : 'Claim rewards (feel list unticked)') : 'Claim rewards';
+  }
+  [1, 2, 3].forEach(function (n) { $('feel-' + n).addEventListener('change', function () { SFX.blip(); updateClaim(); }); });
 
-  document.getElementById('run').addEventListener('click', function () {
-    renderChecks(CHECKS.map(function () { return 'run'; }));
+  function attack() {
+    startClock();
+    renderObjectives(CHECKS.map(function () { return 'run'; }));
     load().then(function () {
       var w = yours.contentWindow, d = w.document;
       var states = CHECKS.map(function (c) { try { return c.run(w, d) ? 'pass' : 'fail'; } catch (e) { return 'fail'; } });
       var i = 0;
       (function step() {
-        if (i > states.length) return;
-        renderChecks(states.map(function (s, j) { return j < i ? s : 'run'; }));
-        if (i === states.length) { passed = states.every(function (s) { return s === 'pass'; }); score(); return; }
+        renderObjectives(states.map(function (s, j) { return j < i ? s : 'run'; }));
+        if (i > 0) {
+          var li = $('objectives').children[i - 1];
+          if (states[i - 1] === 'pass') { SFX.hit(); floaty('HIT!', li); } else { SFX.miss(); floaty('MISS', li, 'var(--bad)'); }
+        }
+        if (i === states.length) {
+          var was = passed;
+          passed = states.every(function (s) { return s === 'pass'; });
+          if (!passed && !reduce) { var a = $('arena'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake'); }
+          if (passed && !was) { toast('Objectives complete', 'Tick the feel list, then claim your rewards.', '✓'); }
+          updateClaim();
+          return;
+        }
         i++;
-        setTimeout(step, 180);
+        setTimeout(step, 230);
       })();
     });
-  });
+  }
+  $('run').addEventListener('click', attack);
 
-  var hintBtn = document.getElementById('hint');
-  var hintText = document.getElementById('hint-text');
+  var hintBtn = $('hint'), hintText = $('hint-text');
   hintBtn.addEventListener('click', function () {
     if (hintsUsed >= HINTS.length) return;
-    hintsUsed++;
+    if (player.ki < 1) { SFX.miss(); toast('Not enough Ki', 'Clear stages to earn more.', '◆'); return; }
+    player.ki--; renderHud(); hintsUsed++; SFX.coin(); startClock();
     hintText.hidden = false;
-    hintText.textContent = HINTS.slice(0, hintsUsed).map(function (h, i) { return (i + 1) + '. ' + h; }).join('\n');
-    hintText.style.whiteSpace = 'pre-line';
-    hintBtn.textContent = hintsUsed < HINTS.length ? 'Hint ' + (hintsUsed + 1) + ' of 3' : 'No more hints';
+    hintText.textContent = HINTS.slice(0, hintsUsed).map(function (h, i) { return 'Hint ' + (i + 1) + ': ' + h; }).join('\n');
+    hintBtn.textContent = hintsUsed < HINTS.length ? 'Hint ' + (hintsUsed + 1) + ' · 1 Ki' : 'No more hints';
     hintBtn.disabled = hintsUsed >= HINTS.length;
-    score();
   });
 
-  var revealBtn = document.getElementById('reveal');
+  var revealBtn = $('reveal');
   revealBtn.addEventListener('click', function () {
     if (!revealed && revealBtn.dataset.armed !== '1') {
-      revealBtn.dataset.armed = '1';
-      revealBtn.textContent = 'Sure? Caps you at ★★';
-      setTimeout(function () { if (!revealed) { revealBtn.dataset.armed = ''; revealBtn.textContent = 'Load solution'; } }, 3000);
+      revealBtn.dataset.armed = '1'; revealBtn.textContent = 'Sure? Caps at ★★'; SFX.boss();
+      setTimeout(function () { if (!revealed) { revealBtn.dataset.armed = ''; revealBtn.textContent = 'Solution'; } }, 3000);
       return;
     }
-    revealed = true;
-    editor.value = SOLUTION;
-    revealBtn.textContent = 'Solution loaded';
-    revealBtn.disabled = true;
-    load();
-    score();
+    revealed = true; editor.value = SOLUTION; revealBtn.textContent = 'Solution loaded'; revealBtn.disabled = true; startClock(); load();
   });
 
-  // Preview modes
-  var stage = document.getElementById('stage');
-  var viewpane = document.getElementById('viewpane');
+  $('claim').addEventListener('click', function () {
+    if (!passed || claimed) return;
+    claimed = true; stopClock(); updateClaim();
+    var stars = 1 + (feelOk() ? 1 : 0) + (feelOk() && !revealed ? 1 : 0);
+    var underPar = finalTime < 15 * 60 * 1000;
+    var xp = Math.round(60 * stars / 3 * (underPar ? 1.2 : 1));
+    var ki = stars;
+    var dlg = $('clear');
+    $('r-xp').textContent = '+' + xp; $('r-ki').textContent = '+' + ki; $('r-time').textContent = fmt(finalTime);
+    $('r-par').textContent = underPar ? 'Under par · +20%' : 'Par 15:00';
+    $('levelup').hidden = true;
+    $('clear-note').textContent = stars === 3 ? (hintsUsed ? 'Solo clear with ' + hintsUsed + ' hint' + (hintsUsed > 1 ? 's' : '') + '.' : 'Flawless: no hints, no solution.') : stars === 2 ? 'Loading the solution capped this at ★★. Replay from blank for the third star.' : 'Tick the look-and-feel list next time for ★★.';
+    var starEls = $('big-stars').children;
+    for (var i = 0; i < 3; i++) { starEls[i].className = ''; }
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    SFX.clear(); confetti(140);
+    for (var j = 0; j < 3; j++) (function (j) {
+      setTimeout(function () { starEls[j].className = (j < stars ? 'on ' : '') + 'pop'; if (j < stars) SFX.star(); }, 450 + j * 330);
+    })(j);
+    setTimeout(function () {
+      player.ki += ki;
+      var up = gainXp(xp);
+      if (up) { $('levelup').hidden = false; $('levelup').textContent = 'Level up! Lv ' + player.lv + ' · ' + titleFor(player.lv); SFX.level(); confetti(160); }
+      toast('Achievement unlocked', 'First Blood: clear your first stage.', '1');
+      if (stars === 3 && !hintsUsed) setTimeout(function () { toast('Achievement unlocked', 'Clean Hands: ★★★ with no hints.', '✋'); }, 700);
+      if (underPar) setTimeout(function () { toast('Achievement unlocked', 'Under Par: beat a par time.', '⏱'); }, 1400);
+      var fresh = document.querySelector('.badge[data-id="first"]'); if (fresh) { fresh.classList.remove('locked'); fresh.classList.add('fresh'); }
+    }, 1500);
+  });
+  $('next').addEventListener('click', function () { $('clear').close(); SFX.blip(); document.getElementById('world').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
+  $('replay').addEventListener('click', function () {
+    $('clear').close(); SFX.blip();
+    claimed = false; passed = false; revealed = false; hintsUsed = 0; started = 0; clearInterval(ticking); $('clock').textContent = '00:00';
+    revealBtn.disabled = false; revealBtn.textContent = 'Solution'; revealBtn.dataset.armed = '';
+    hintBtn.disabled = false; hintBtn.textContent = 'Hint · 1 Ki'; hintText.hidden = true;
+    [1, 2, 3].forEach(function (n) { $('feel-' + n).checked = false; });
+    editor.value = STARTER; renderObjectives(); updateClaim(); load();
+  });
+
+  var stagebox = $('stagebox'), viewpane = $('viewpane');
   viewpane.querySelectorAll('.tab[data-view]').forEach(function (t) {
     t.addEventListener('click', function () {
       viewpane.querySelectorAll('.tab[data-view]').forEach(function (o) { o.setAttribute('aria-selected', String(o === t)); });
-      stage.dataset.view = t.dataset.view;
-      viewpane.dataset.view = t.dataset.view;
+      stagebox.dataset.view = t.dataset.view; viewpane.dataset.view = t.dataset.view; SFX.blip();
     });
   });
-  var cut = document.getElementById('cut');
-  cut.addEventListener('input', function () { stage.style.setProperty('--cut', cut.value + '%'); });
+  $('cut').addEventListener('input', function () { stagebox.style.setProperty('--cut', this.value + '%'); });
 
-  var saved = null;
-  try { saved = localStorage.getItem('fxdojo-review-css'); } catch (e) {}
+  var saved = null; try { saved = localStorage.getItem('fxdojo-review-css'); } catch (e) {}
   editor.value = saved || STARTER;
   target.srcdoc = doc(SOLUTION);
-  renderChecks();
-  load();
-  score();
+  renderObjectives(); updateClaim(); load();
+
+  // ---------- Boss arena ----------
+  var BOSS_OBJ = ['Aurora blobs blur and drift on separate loops', 'Film grain from feTurbulence, ignoring the pointer', 'The headline cascades in, letter by letter', 'The date shimmers with clipped gradient text', 'A ticker of band names loops without a seam', 'All motion stops for prefers-reduced-motion'];
+  var BOSS_RESULT = ['pass', 'pass', 'pass', 'fail', 'pass', 'pass'];
+  var hpEl = $('hp'), foe = $('foe'), bossStage = $('boss-stage'), attacking = false, round = 0;
+  function resetBoss() {
+    hpEl.innerHTML = BOSS_OBJ.map(function () { return '<i></i>'; }).join('');
+    $('boss-obj').innerHTML = BOSS_OBJ.map(function (t) { return '<li data-s="idle"><span class="box" aria-hidden="true"></span><span>' + t + '</span></li>'; }).join('');
+    foe.classList.remove('ko', 'hurt'); bossStage.classList.remove('won'); round = 0; attacking = false;
+    $('attack').disabled = false; $('attack').textContent = 'Simulate attack';
+  }
+  function dmg(text, color) {
+    var d = document.createElement('div'); d.className = 'dmg'; d.textContent = text; if (color) d.style.color = color;
+    var r = foe.getBoundingClientRect(), br = bossStage.getBoundingClientRect();
+    d.style.left = (r.left - br.left + r.width / 2 - 30 + (Math.random() - 0.5) * 80) + 'px';
+    d.style.top = (r.top - br.top + 40) + 'px';
+    bossStage.appendChild(d); setTimeout(function () { d.remove(); }, 950);
+  }
+  $('attack').addEventListener('click', function () {
+    if (attacking) return;
+    attacking = true; $('attack').disabled = true;
+    // first attempt misses one objective; the second lands everything
+    var results = round === 0 ? BOSS_RESULT : BOSS_OBJ.map(function () { return 'pass'; });
+    var hits = hpEl.children, items = $('boss-obj').children, i = 0;
+    (function step() {
+      if (i === results.length) {
+        var alive = Array.prototype.some.call(hits, function (h) { return !h.classList.contains('gone'); });
+        if (!alive) {
+          foe.classList.add('ko'); bossStage.classList.add('won'); SFX.level(); confetti(200);
+          toast('Boss defeated', 'The Static Poster falls. White belt earned!', 'W');
+          $('attack').textContent = 'Defeated'; return;
+        }
+        round++; attacking = false; $('attack').disabled = false; $('attack').textContent = 'Fix it and attack again';
+        return;
+      }
+      var li = items[i], h = hits[i];
+      if (results[i] === 'pass') {
+        if (!h.classList.contains('gone')) {
+          h.classList.add('hit'); setTimeout(function () { h.classList.add('gone'); }, 180);
+          foe.classList.remove('hurt'); void foe.offsetWidth; foe.classList.add('hurt');
+          dmg('-' + (14 + Math.floor(Math.random() * 9))); SFX.hit();
+        }
+        li.dataset.s = 'pass'; li.querySelector('.box').textContent = '✓';
+        li.querySelector('.box').style.background = 'var(--ok)'; li.querySelector('.box').style.boxShadow = 'none';
+      } else {
+        dmg('MISS', 'var(--bad)'); SFX.miss();
+        li.querySelector('.box').textContent = '✕'; li.querySelector('.box').style.background = 'var(--bad)'; li.querySelector('.box').style.boxShadow = 'none';
+        if (!reduce) { bossStage.classList.remove('shake'); void bossStage.offsetWidth; bossStage.classList.add('shake'); }
+      }
+      i++; setTimeout(step, 420);
+    })();
+  });
+  $('boss-reset').addEventListener('click', function () { SFX.blip(); resetBoss(); });
+  resetBoss();
+  bossStage.style.setProperty('--spin', '0deg');
+  if (!reduce) { var ang = 0; setInterval(function () { ang = (ang + 4) % 360; bossStage.style.setProperty('--spin', ang + 'deg'); }, 50); }
+
+  // ---------- Rulebook ----------
+  $('ladder').innerHTML = TITLES.map(function (t) {
+    return '<div class="rung' + (t[0] === 6 ? ' me' : '') + '"><b>Lv ' + t[0] + '</b><span>' + t[1] + '</span></div>';
+  }).join('');
+  $('loot').innerHTML = BELTS.map(function (b) {
+    return '<tr><td><i style="--c:var(--b-' + b.id + ')"></i>' + b.name + '</td><td>' + esc(b.boss[0]) + '</td><td>' + esc(b.loot) + '</td></tr>';
+  }).join('');
+  var ACH = [
+    ['first', '1', 'First Blood', 'Clear your first stage.', 1],
+    ['clean', '✋', 'Clean Hands', '★★★ with no hints.', 0],
+    ['par', '⏱', 'Under Par', 'Beat a par time.', 0],
+    ['belt', 'W', 'Belt Up', 'Earn your first belt.', 0],
+    ['boss', '☠', 'Boss Slayer', 'Defeat any boss.', 0],
+    ['scroll', '↕', 'Scroll Whisperer', 'Clear every orange stage.', 0],
+    ['canvas', '▦', 'Pixel Pusher', 'Clear every canvas stage.', 0],
+    ['shader', '✦', 'Shader Sorcerer', 'Clear every WebGL stage.', 0],
+    ['streak', '▲', 'Seven-Day Flame', 'Keep a 7-day streak.', 0],
+    ['bounty', '$', 'Bounty Hunter', 'Finish 5 daily bounties.', 0],
+    ['owl', '☾', 'Night Owl', 'Clear a stage after midnight.', 0],
+    ['all', '★', 'Sensei', '★★★ on all 35 stages.', 0]
+  ];
+  $('ach').innerHTML = ACH.map(function (a) {
+    return '<div class="badge' + (a[4] ? '' : ' locked') + '" data-id="' + a[0] + '"><div class="seal">' + a[1] + '</div><b>' + a[2] + '</b><span>' + a[3] + '</span></div>';
+  }).join('');
+  // First Blood starts locked so the demo can unlock it
+  document.querySelector('.badge[data-id="first"]').classList.add('locked');
 })();
 </script>
