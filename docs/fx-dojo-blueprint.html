@@ -1,0 +1,798 @@
+<title>FX Dojo Blueprint</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a dojo floor. Long single column, belts as full-width bands marked by their belt colour, one live round in the middle. */
+:root {
+  color-scheme: dark;
+  --ink: #100f1c;
+  --panel: #191828;
+  --panel-2: #211f34;
+  --line: #2f2c4a;
+  --paper: #eeedf7;
+  --mute: #a19ebf;
+  --pink: #ff4fa3;
+  --blue: #6b8dff;
+  --yellow: #ffd84d;
+  --pass: #3ddc97;
+  --fail: #ff6b6b;
+  --skip: #a19ebf;
+  --belt-white: #f4f3fb;
+  --belt-yellow: #ffd84d;
+  --belt-orange: #ff8a3d;
+  --belt-green: #3ddc97;
+  --belt-blue: #4d7cff;
+  --belt-purple: #b26bff;
+  --belt-black: #050509;
+  --display: 'Anybody', 'Arial Narrow', system-ui, sans-serif;
+  --body: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+}
+
+* { box-sizing: border-box; }
+html, body { background: var(--ink); color: var(--paper); }
+body {
+  font: 400 16px/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--blue); text-underline-offset: 3px; }
+a:hover { color: var(--paper); }
+:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+code, kbd { font-family: var(--mono); font-size: 0.88em; background: var(--panel-2); padding: 0.1em 0.35em; border-radius: 4px; }
+
+.wrap {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-left: var(--gutter-l);
+  padding-right: var(--gutter-r);
+}
+section { padding-block: 72px; border-top: 1px solid var(--line); }
+.eyebrow {
+  font: 600 12px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin: 0 0 14px;
+}
+h2 {
+  font: 800 clamp(2rem, 5vw, 3.2rem)/1 var(--display);
+  font-stretch: 72%;
+  letter-spacing: -0.01em;
+  margin: 0 0 16px;
+  text-wrap: balance;
+}
+h3 { font: 700 1.15rem/1.3 var(--body); margin: 0 0 6px; }
+.lede { color: var(--mute); max-width: 62ch; margin: 0; font-size: 1.05rem; }
+
+/* ---------- Hero ---------- */
+.hero { padding-block: 56px 64px; position: relative; overflow: hidden; }
+.status {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 600 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+  border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; color: var(--mute);
+}
+.status i { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 12px var(--yellow); }
+.wordmark {
+  display: flex; flex-wrap: wrap;
+  font: 900 clamp(4.5rem, 19vw, 13rem)/0.82 var(--display);
+  font-stretch: 60%;
+  letter-spacing: -0.02em;
+  margin: 28px 0 24px;
+  user-select: none;
+}
+.wordmark span {
+  display: inline-block;
+  font-stretch: 60%;
+  transition: font-stretch 0.5s cubic-bezier(0.2, 0.9, 0.1, 1), color 0.3s;
+}
+.wordmark span:hover { font-stretch: 150%; color: var(--pink); }
+.wordmark .gap { width: 0.25em; }
+.wordmark-hint { font: 400 12px/1 var(--mono); color: var(--mute); margin: -8px 0 28px; }
+.thesis {
+  font: 500 clamp(1.25rem, 2.6vw, 1.7rem)/1.35 var(--body);
+  max-width: 34ch; margin: 0 0 32px; text-wrap: balance;
+}
+.thesis em { font-style: normal; color: var(--yellow); }
+.facts { display: flex; flex-wrap: wrap; gap: 12px 36px; margin: 0; padding: 0; list-style: none; }
+.facts li { display: grid; gap: 2px; }
+.facts b { font: 800 2.2rem/1 var(--display); font-stretch: 80%; font-variant-numeric: tabular-nums; }
+.facts span { font: 500 13px/1.3 var(--mono); color: var(--mute); }
+.beltbar { display: flex; height: 10px; margin-top: 40px; border-radius: 2px; overflow: hidden; }
+.beltbar i { flex: 1; }
+.beltbar i:last-child { box-shadow: inset 0 0 0 1px var(--line); }
+
+/* ---------- Loop ---------- */
+.loop {
+  margin: 36px 0 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;
+  counter-reset: step;
+}
+.loop li {
+  counter-increment: step;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 18px 16px 16px; min-width: 0;
+}
+.loop li::before {
+  content: counter(step);
+  display: block; font: 900 2.4rem/1 var(--display); font-stretch: 60%; color: var(--pink); margin-bottom: 10px;
+}
+.loop p { margin: 0; color: var(--mute); font-size: 0.92rem; line-height: 1.5; }
+
+/* ---------- Live round ---------- */
+.round {
+  margin-top: 32px;
+  display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr) minmax(0, 1fr);
+  border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel);
+}
+.round > * { min-width: 0; }
+.pane { display: flex; flex-direction: column; min-height: 520px; }
+.pane + .pane { border-left: 1px solid var(--line); }
+.pane-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--panel-2);
+  font: 600 12px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute);
+}
+.brief { padding: 16px; display: grid; gap: 18px; align-content: start; overflow: auto; }
+.brief .title { font: 800 1.6rem/1 var(--display); font-stretch: 75%; margin: 0; }
+.brief p { margin: 0; font-size: 0.92rem; color: var(--mute); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font: 600 11px/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 5px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--paper);
+}
+.chip.belt { background: var(--belt-white); color: #111; border-color: transparent; }
+.list-label { font: 600 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); margin: 0 0 8px; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.checks li { display: grid; grid-template-columns: 20px 1fr; gap: 8px; font-size: 0.88rem; line-height: 1.35; align-items: start; }
+.dot {
+  width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line);
+  display: grid; place-items: center; font: 700 11px/1 var(--mono); color: var(--ink);
+}
+.checks li[data-s="pass"] .dot { background: var(--pass); border-color: var(--pass); }
+.checks li[data-s="fail"] .dot { background: var(--fail); border-color: var(--fail); }
+.checks li[data-s="run"] .dot { border-color: var(--yellow); border-top-color: transparent; animation: spin 0.6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.feel label { display: grid; grid-template-columns: 18px 1fr; gap: 8px; font-size: 0.88rem; line-height: 1.35; cursor: pointer; }
+.feel { display: grid; gap: 8px; }
+.feel input { accent-color: var(--pink); margin: 2px 0 0; width: 16px; height: 16px; }
+.btn {
+  appearance: none; border: 1px solid var(--line); background: var(--panel-2); color: var(--paper);
+  font: 600 13px/1 var(--body); padding: 10px 14px; border-radius: 8px; cursor: pointer;
+}
+.btn:hover { border-color: var(--mute); }
+.btn.primary { background: var(--pink); border-color: var(--pink); color: #1a0010; }
+.btn.primary:hover { filter: brightness(1.08); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.score {
+  display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 8px;
+  background: var(--ink); border: 1px dashed var(--line);
+}
+.stars { font-size: 1.4rem; letter-spacing: 2px; color: var(--line); }
+.stars b { color: var(--yellow); font-weight: inherit; }
+.score small { color: var(--mute); font-size: 0.8rem; line-height: 1.3; display: block; }
+
+.tabs { display: flex; gap: 2px; }
+.tab {
+  appearance: none; background: none; border: 0; color: var(--mute); cursor: pointer;
+  font: 600 12px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 8px; border-radius: 6px;
+}
+.tab[aria-selected="true"] { color: var(--ink); background: var(--paper); }
+.tab:disabled { opacity: 0.4; cursor: not-allowed; }
+.editor {
+  flex: 1; width: 100%; resize: none; border: 0; outline: none; margin: 0;
+  background: #0c0b16; color: #e4e2f5; padding: 14px;
+  font: 400 13px/1.6 var(--mono); tab-size: 2; white-space: pre; overflow: auto;
+}
+.editor:focus-visible { box-shadow: inset 0 0 0 2px var(--yellow); }
+.stagebox { position: relative; flex: 1; background: #f1efe8; min-height: 320px; }
+.stagebox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #f1efe8; }
+.stagebox .target { clip-path: inset(0 0 0 100%); }
+.stagebox[data-view="target"] .target { clip-path: none; }
+.stagebox[data-view="compare"] .target { clip-path: inset(0 0 0 var(--cut, 50%)); }
+.cutline {
+  position: absolute; top: 0; bottom: 0; left: var(--cut, 50%); width: 2px; background: var(--pink);
+  pointer-events: none; display: none;
+}
+.cutline::after {
+  content: 'target →'; position: absolute; top: 8px; left: 6px; white-space: nowrap;
+  font: 600 10px/1 var(--mono); color: var(--pink); text-transform: uppercase; letter-spacing: 0.08em;
+}
+.stagebox[data-view="compare"] .cutline { display: block; }
+.slider { display: none; padding: 10px 14px; border-top: 1px solid var(--line); gap: 10px; align-items: center; font: 600 11px/1 var(--mono); color: var(--mute); text-transform: uppercase; }
+.slider input { flex: 1; accent-color: var(--pink); }
+.pane[data-view="compare"] .slider { display: flex; }
+.note { margin: 14px 0 0; font-size: 0.88rem; color: var(--mute); max-width: 75ch; }
+
+/* ---------- Scoring ---------- */
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 32px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; min-width: 0; }
+.card p { margin: 0; color: var(--mute); font-size: 0.93rem; }
+.card .big { font: 800 2rem/1 var(--display); font-stretch: 70%; color: var(--yellow); margin-bottom: 10px; display: block; }
+.rules { margin: 28px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; max-width: 75ch; }
+.rules li { padding-left: 18px; position: relative; color: var(--mute); }
+.rules li::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 8px; height: 2px; background: var(--pink); }
+.rules b { color: var(--paper); font-weight: 600; }
+
+/* ---------- Curriculum ---------- */
+.belts { margin-top: 36px; display: grid; gap: 14px; }
+.beltrow {
+  display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 20px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 18px 18px 0;
+  position: relative; overflow: hidden;
+}
+.beltrow::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--c); box-shadow: inset 0 0 0 1px var(--line); }
+.beltmeta { padding-left: 26px; min-width: 0; }
+.beltmeta h3 { font: 800 1.5rem/1 var(--display); font-stretch: 70%; margin: 0 0 4px; }
+.beltmeta .theme { font: 600 12px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--c); }
+.beltrow[data-belt="black"] .theme { color: var(--pink); }
+.beltmeta p { margin: 10px 0 0; font-size: 0.85rem; color: var(--mute); line-height: 1.45; }
+.beltmeta .xp { margin-top: 10px; font: 600 12px/1 var(--mono); color: var(--paper); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; min-width: 0; }
+.tile { background: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; display: grid; gap: 6px; align-content: start; }
+.tile h4 { margin: 0; font: 700 0.98rem/1.25 var(--body); }
+.tile p { margin: 0; font-size: 0.82rem; color: var(--mute); line-height: 1.4; }
+.tile .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { font: 600 10px/1 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 6px; border-radius: 4px; background: var(--panel-2); color: var(--mute); }
+.tag.css { color: #ff9ccc; } .tag.svg { color: #ffd84d; } .tag.js { color: #8fe9c0; }
+.tag.canvas { color: #d3adff; } .tag.webgl { color: #8fb0ff; } .tag.combo { color: #ff8a3d; }
+.tile.boss { border-color: var(--pink); background: linear-gradient(160deg, #2a0f22, var(--ink) 60%); }
+
+/* ---------- Map mock ---------- */
+.mock { margin-top: 32px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
+.mock-bar { display: flex; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--panel-2); }
+.mock-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.mock-body { padding: 22px; display: grid; gap: 22px; }
+.mock-top { display: flex; flex-wrap: wrap; gap: 18px 32px; align-items: end; justify-content: space-between; }
+.mock-top .name { font: 900 3rem/0.9 var(--display); font-stretch: 60%; }
+.rank { display: grid; gap: 8px; min-width: min(320px, 100%); }
+.rank-row { display: flex; justify-content: space-between; font: 600 12px/1 var(--mono); color: var(--mute); }
+.xpbar { height: 8px; border-radius: 99px; background: var(--ink); overflow: hidden; }
+.xpbar i { display: block; height: 100%; width: 38%; background: linear-gradient(90deg, var(--pink), var(--yellow)); }
+.continue { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.continue b { font-weight: 600; }
+.continue span { color: var(--mute); font-size: 0.9rem; flex: 1; min-width: 180px; }
+.mock-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.mtile { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--ink); }
+.mtile .poster { height: 84px; position: relative; }
+.mtile .meta { padding: 10px; display: grid; gap: 4px; }
+.mtile .meta b { font-size: 0.88rem; }
+.mtile .meta span { font: 600 12px/1 var(--mono); color: var(--yellow); letter-spacing: 2px; }
+.mtile.locked { opacity: 0.45; }
+.mtile.locked .meta span { color: var(--mute); letter-spacing: 0; }
+.p1 { background: linear-gradient(90deg, #1b1a2e 0 0) no-repeat 20% 62% / 60% 3px, #f1efe8; }
+.p2 { background: linear-gradient(110deg, #6b7090 30%, #fff 46%, #6b7090 62%); }
+.p3 { background: radial-gradient(circle at 30% 30%, #ff4fa3, transparent 55%), radial-gradient(circle at 70% 70%, #3d5afe, transparent 55%), #0c0a1d; }
+.p4 { background: repeating-linear-gradient(90deg, #e9ff70 0 40px, #151515 40px 44px); }
+.p5 { background: conic-gradient(from 200deg, #12131c 70%, #7cf7ff 85%, #ff5fd2 95%, #12131c); }
+.p6 { background: radial-gradient(circle at 60% 40%, #c4b5fd 0 12%, #7c3aed 12% 24%, #c4b5fd 24% 36%, #1a0b3d 36%); }
+
+/* ---------- Under the hood ---------- */
+.hood { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 32px; }
+.code {
+  margin: 12px 0 0; padding: 14px; border-radius: 8px; background: #0c0b16; border: 1px solid var(--line);
+  font: 400 12.5px/1.6 var(--mono); color: #d9d7ee; overflow-x: auto; white-space: pre;
+}
+.code .k { color: #ff9ccc; } .code .s { color: #ffd84d; } .code .c { color: #7d7a9c; }
+
+/* ---------- Decisions ---------- */
+.decisions { margin-top: 32px; display: grid; gap: 10px; }
+.decision {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 20px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px;
+}
+.decision h3 { margin: 0; }
+.decision p { margin: 0; color: var(--mute); font-size: 0.93rem; }
+.decision .pick { font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--pass); display: block; margin-bottom: 6px; }
+
+.sources { margin: 24px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 0.9rem; }
+footer { padding-block: 40px 64px; border-top: 1px solid var(--line); color: var(--mute); font-size: 0.85rem; }
+
+@media (max-width: 900px) {
+  .round { grid-template-columns: minmax(0, 1fr); }
+  .pane + .pane { border-left: 0; border-top: 1px solid var(--line); }
+  .pane { min-height: 0; }
+  .editor { min-height: 300px; }
+  .stagebox { min-height: 280px; }
+  .beltrow { grid-template-columns: minmax(0, 1fr); padding: 18px 16px 18px 0; }
+  .tiles { padding-left: 26px; }
+  .decision { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="status"><i></i>Blueprint for review · app in progress</span>
+    <h1 class="wordmark" aria-label="FX Dojo">
+      <span aria-hidden="true">F</span><span aria-hidden="true">X</span><span class="gap" aria-hidden="true"></span><span aria-hidden="true">D</span><span aria-hidden="true">o</span><span aria-hidden="true">j</span><span aria-hidden="true">o</span>
+    </h1>
+    <p class="wordmark-hint">↑ hover the letters: variable-font width, one of the effects you’ll build</p>
+    <p class="thesis">A practice game for creative front-end. Rebuild the effects you see on <em>Codrops</em> and <em>Awwwards</em>, from a CSS underline to a WebGL shader, and earn your belts.</p>
+    <ul class="facts">
+      <li><b>32</b><span>challenges</span></li>
+      <li><b>7</b><span>belts, easy → hard</span></li>
+      <li><b>6</b><span>tracks: CSS · SVG · JS · Canvas · WebGL · Combo</span></li>
+      <li><b>0</b><span>libraries: all vanilla</span></li>
+    </ul>
+    <div class="beltbar" aria-hidden="true">
+      <i style="background:var(--belt-white)"></i><i style="background:var(--belt-yellow)"></i><i style="background:var(--belt-orange)"></i><i style="background:var(--belt-green)"></i><i style="background:var(--belt-blue)"></i><i style="background:var(--belt-purple)"></i><i style="background:var(--belt-black)"></i>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="loop">
+    <div class="wrap">
+      <p class="eyebrow">How a round works</p>
+      <h2>See it, rebuild it, prove it</h2>
+      <p class="lede">Every challenge is one effect, distilled from real award-site work. You get a brief, a starter and the finished effect running live. You write the code in the app and it checks your work.</p>
+      <ol class="loop">
+        <li><h3>Pick</h3><p>Choose a challenge on the belt map. Hover a tile to see the effect play.</p></li>
+        <li><h3>Study</h3><p>Read the brief and watch the live target. The concepts list tells you which tools you’ll need.</p></li>
+        <li><h3>Build</h3><p>Write HTML, CSS and JS in the editor. The preview reruns as you type, and errors show up in a console.</p></li>
+        <li><h3>Check</h3><p>The checker runs your page: it reads styles, moves a virtual pointer, scrolls, and watches canvases.</p></li>
+        <li><h3>Compare</h3><p>Drag a wipe line across yours and the target, then tick off the look-and-feel list yourself.</p></li>
+        <li><h3>Score</h3><p>Earn stars and XP. Clear enough of a belt and the next one opens.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="try">
+    <div class="wrap">
+      <p class="eyebrow">Try one · this is the real challenge screen, simplified</p>
+      <h2>Underline Sweep</h2>
+      <p class="lede">The first white-belt challenge. Write the CSS, press <b>Run checks</b>, then switch to <b>Compare</b> and drag the line to set your version against the target. You can’t fail anything here.</p>
+
+      <div class="round">
+        <div class="pane">
+          <div class="pane-head"><span>Brief</span><span>~15 min</span></div>
+          <div class="brief">
+            <div>
+              <div class="chips"><span class="chip belt">White belt</span><span class="chip">CSS</span></div>
+            </div>
+            <h3 class="title">Underline Sweep</h3>
+            <p>Make a thin line sweep in under each link from the left on hover, and sweep out to the right when the pointer leaves. Keyboard focus gets the same effect.</p>
+            <div>
+              <p class="list-label">Checks · automated</p>
+              <ul class="checks" id="checks"></ul>
+            </div>
+            <div>
+              <p class="list-label">Look &amp; feel · you judge</p>
+              <div class="feel" id="feel">
+                <label><input type="checkbox" id="feel-1"> <span>The line grows from the left edge of the word</span></label>
+                <label><input type="checkbox" id="feel-2"> <span>On leave, it slides off to the right</span></label>
+                <label><input type="checkbox" id="feel-3"> <span>The easing feels snappy, not linear</span></label>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn primary" id="run" type="button">Run checks</button>
+              <button class="btn" id="hint" type="button">Hint 1 of 3</button>
+              <button class="btn" id="reveal" type="button">Load solution</button>
+            </div>
+            <p id="hint-text" hidden></p>
+            <div class="score" aria-live="polite">
+              <div class="stars" id="stars" aria-label="0 of 3 stars">★★★</div>
+              <div><b id="xp">0 XP</b><small id="score-note">Pass every check to earn the first star.</small></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane-head">
+            <div class="tabs" role="tablist" aria-label="Files">
+              <button class="tab" role="tab" aria-selected="false" disabled title="Locked in this demo">HTML</button>
+              <button class="tab" role="tab" aria-selected="true">CSS</button>
+              <button class="tab" role="tab" aria-selected="false" disabled title="Locked in this demo">JS</button>
+            </div>
+            <span>auto-run</span>
+          </div>
+          <label for="css" class="list-label" style="position:absolute;left:-9999px">CSS editor</label>
+          <textarea class="editor" id="css" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+        </div>
+
+        <div class="pane" id="viewpane" data-view="yours">
+          <div class="pane-head">
+            <span>Preview</span>
+            <div class="tabs" role="tablist" aria-label="Preview mode">
+              <button class="tab" role="tab" data-view="yours" aria-selected="true">Yours</button>
+              <button class="tab" role="tab" data-view="target" aria-selected="false">Target</button>
+              <button class="tab" role="tab" data-view="compare" aria-selected="false">Compare</button>
+            </div>
+          </div>
+          <div class="stagebox" id="stage" data-view="yours">
+            <iframe id="yours" title="Your version"></iframe>
+            <iframe id="target" class="target" title="Target version"></iframe>
+            <div class="cutline"></div>
+          </div>
+          <div class="slider"><span>yours</span><input type="range" id="cut" min="0" max="100" value="50" aria-label="Compare wipe position"><span>target</span></div>
+        </div>
+      </div>
+      <p class="note">In the full app every file is editable with syntax highlighting (CodeMirror), drafts save as you type, and console output from your page shows under the preview. Challenges that need interaction, such as a magnetic button or an image trail, are checked by a virtual pointer that moves, presses and drags inside your page.</p>
+    </div>
+  </section>
+
+  <section id="scoring">
+    <div class="wrap">
+      <p class="eyebrow">Scoring &amp; progression</p>
+      <h2>Three stars, seven belts</h2>
+      <p class="lede">Creative work can’t be graded by a machine alone. The checks prove the technique is there; the star ladder rewards matching the feel and figuring it out yourself.</p>
+      <div class="grid3">
+        <div class="card"><span class="big">★</span><h3>Technique</h3><p>Every automated check passes. This clears the challenge and counts toward unlocking the next belt.</p></div>
+        <div class="card"><span class="big">★★</span><h3>Feel</h3><p>You compared against the target and ticked every look-and-feel line. Honour system: it’s your hobby.</p></div>
+        <div class="card"><span class="big">★★★</span><h3>Solo</h3><p>You cleared it without loading the solution. Hints are allowed, but each one trims 10% of the XP.</p></div>
+      </div>
+      <ul class="rules">
+        <li><b>XP scales with the belt.</b> A three-star clear is worth 60 XP on the white belt and 380 on the black belt.</li>
+        <li><b>Belts unlock progressively.</b> Clear 3 challenges in a belt to open the next one. Clear all of them to earn the belt itself.</li>
+        <li><b>Free roam switch.</b> Turn it on in settings to open every belt at once, for when you just want to jump to shaders.</li>
+        <li><b>Stretch goals</b> on each challenge give +25 XP each, claimed yourself, for going past the brief.</li>
+        <li><b>Daily streak</b> counts the days you clear at least one challenge.</li>
+        <li><b>Saved in your browser.</b> Progress and code drafts stay on your device, with export and import so you can move them.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="map">
+    <div class="wrap">
+      <p class="eyebrow">Home screen</p>
+      <h2>The belt map</h2>
+      <p class="lede">Your rank, XP and streak at the top, then one continue button for the next challenge. Below, each belt is a band of tiles. Hovering a tile plays the live target inside it.</p>
+      <div class="mock" aria-label="Mock-up of the home screen">
+        <div class="mock-bar"><i></i><i></i><i></i></div>
+        <div class="mock-body">
+          <div class="mock-top">
+            <div class="name">FX Dojo</div>
+            <div class="rank">
+              <div class="rank-row"><span>Yellow belt · 1,240 XP</span><span>4-day streak</span></div>
+              <div class="xpbar"><i></i></div>
+              <div class="rank-row"><span>3 of 5 orange cleared</span><span>Next belt: 2 to go</span></div>
+            </div>
+          </div>
+          <div class="continue"><b>Continue</b><span>Orange belt · Stacking Cards: sticky cards that shrink as the next one lands</span><button class="btn primary" type="button" tabindex="-1">Resume</button></div>
+          <div class="mock-tiles">
+            <div class="mtile"><div class="poster p1"></div><div class="meta"><b>Underline Sweep</b><span>★★★</span></div></div>
+            <div class="mtile"><div class="poster p2"></div><div class="meta"><b>Shimmer Type</b><span>★★☆</span></div></div>
+            <div class="mtile"><div class="poster p3"></div><div class="meta"><b>Aurora Grain</b><span>★☆☆</span></div></div>
+            <div class="mtile"><div class="poster p4"></div><div class="meta"><b>Endless Marquee</b><span>★★★</span></div></div>
+            <div class="mtile"><div class="poster p5"></div><div class="meta"><b>Border Beam</b><span>★★☆</span></div></div>
+            <div class="mtile locked"><div class="poster p6"></div><div class="meta"><b>Shader Gradient</b><span>Locked · Black belt</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="curriculum">
+    <div class="wrap">
+      <p class="eyebrow">The curriculum · 32 challenges</p>
+      <h2>From a hover line to a shader</h2>
+      <p class="lede">Each belt leans on one part of the craft, and every belt reuses what came before. The order is the order I’d teach it: CSS first, because most award-site polish is CSS; then scroll; then the animation loop; then canvas and shaders.</p>
+      <div class="belts" id="belts"></div>
+    </div>
+  </section>
+
+  <section id="hood">
+    <div class="wrap">
+      <p class="eyebrow">Under the hood</p>
+      <h2>How checks work</h2>
+      <p class="lede">Your code runs in a sandboxed preview frame. Before it runs, a small prelude counts the APIs that matter, such as animation frames, <code>element.animate()</code>, view transitions, canvas contexts and shader compiles. Then each check inspects the live page.</p>
+      <div class="hood">
+        <div class="card">
+          <h3>Style checks</h3>
+          <p>Read computed styles and walk your stylesheet, including rules inside media queries and nesting.</p>
+<pre class="code"><span class="c">// Border Beam</span>
+<span class="k">label</span>: <span class="s">'The angle is a registered @property'</span>,
+<span class="k">run</span>: c =&gt; /@property\s+--/.test(c.css)</pre>
+        </div>
+        <div class="card">
+          <h3>Interaction checks</h3>
+          <p>A virtual pointer hovers, moves, presses and drags, then measures where elements ended up.</p>
+<pre class="code"><span class="c">// Magnetic Button</span>
+c.move(btn.x + 40, btn.y)
+<span class="k">await</span> c.wait(<span class="s">400</span>)
+<span class="k">return</span> c.matrix(btn).x &gt; <span class="s">4</span></pre>
+        </div>
+        <div class="card">
+          <h3>Pixel checks</h3>
+          <p>For canvas and WebGL, fingerprint the pixels over time and look for shader errors.</p>
+<pre class="code"><span class="c">// Flow Field</span>
+<span class="k">const</span> a = c.canvasPrint(canvas)
+<span class="k">await</span> c.wait(<span class="s">600</span>)
+<span class="k">return</span> printDiff(a, c.canvasPrint(canvas)) &gt; <span class="s">2</span></pre>
+        </div>
+      </div>
+      <ul class="rules">
+        <li><b>Comments are stripped</b> before code checks, so a TODO note never passes anything.</li>
+        <li><b>Unsupported features are skipped</b>, not failed. If your browser lacks scroll-driven animations, that check steps aside.</li>
+        <li><b>Every challenge is verified</b> by an automated test: the reference solution must pass all of its checks, and the starter must fail at least one.</li>
+        <li><b>Images are generated</b> on a canvas at startup, so <code>assets/1.jpg</code> to <code>assets/8.jpg</code> just work in your code, with no downloads.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="decisions">
+    <div class="wrap">
+      <p class="eyebrow">For your review</p>
+      <h2>Decisions I made, and you can change</h2>
+      <div class="decisions">
+        <div class="decision"><div><span class="pick">Current choice</span><h3>A separate app in the Craftpilot repo</h3></div><p>It lives in <code>dojo/</code> and shares the repo’s React, TypeScript and Vite setup. Your Craftpilot app in <code>src/</code> is untouched. Run it with <code>npm run dojo</code>. It can move to its own repository later.</p></div>
+        <div class="decision"><div><span class="pick">Current choice</span><h3>Vanilla only, no GSAP or Three.js</h3></div><p>You learn what the libraries do for you: lerp, easing, FLIP, raw WebGL. A later “library belt” could redo the boss with GSAP and Three.js.</p></div>
+        <div class="decision"><div><span class="pick">Current choice</span><h3>Soft gating with a free roam switch</h3></div><p>3 clears open the next belt, and a settings toggle opens everything. Tell me if you’d rather have strict order or everything open from the start.</p></div>
+        <div class="decision"><div><span class="pick">Current choice</span><h3>Honour-system stars for feel</h3></div><p>Automated checks gate the first star only. Visual matching is your call via the compare wipe. A pixel-diff score against the target is possible, but it would punish creative variations.</p></div>
+        <div class="decision"><div><span class="pick">Current choice</span><h3>Hosted as a private artifact, runnable locally</h3></div><p>The finished app will publish as one self-contained page you can open on any device, and it also runs from the repo with <code>npm run dojo</code>.</p></div>
+      </div>
+
+      <p class="eyebrow" style="margin-top:48px">Research sources</p>
+      <ul class="sources">
+        <li><a href="https://tympanus.net/codrops/2026/10/" target="_blank" rel="noopener">Codrops, October 2026</a>: scroll-driven typography trails</li>
+        <li><a href="https://tympanus.net/codrops/2026/08/" target="_blank" rel="noopener">Codrops, August 2026</a>: mouse-following lens with GLSL</li>
+        <li><a href="https://tympanus.net/codrops/2026/03/" target="_blank" rel="noopener">Codrops, March 2026</a>: scroll-reactive galleries and SVG-mask image transitions</li>
+        <li><a href="https://tympanus.net/codrops/2025/12/29/2025-a-very-special-year-in-review/" target="_blank" rel="noopener">Codrops: 2025 year in review</a></li>
+        <li><a href="https://tympanus.net/codrops/demos/page/2/?tag=webgl" target="_blank" rel="noopener">Codrops WebGL demos</a>: fluid distortion hover, infinite grids, image trails</li>
+        <li><a href="https://webflow.com/blog/web-design-trends-2026" target="_blank" rel="noopener">Webflow: 8 web design trends to watch in 2026</a></li>
+        <li><a href="https://developer.chrome.com/blog/scroll-triggered-animations" target="_blank" rel="noopener">Chrome: scroll-triggered animations</a></li>
+        <li><a href="https://www.webkit.org/blog/17101/a-guide-to-scroll-driven-animations-with-just-css/" target="_blank" rel="noopener">WebKit: a guide to scroll-driven animations with just CSS</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">FX Dojo blueprint · the build is in progress in the Craftpilot repository, on branch <code>claude/dazzling-fermat-3zdjy2</code>.</div>
+</footer>
+
+<script>
+(function () {
+  // ---------- Curriculum ----------
+  var BELTS = [
+    { id: 'white', name: 'White belt', theme: 'Pure CSS', xp: 60, blurb: 'Transitions, keyframes, gradients and stagger. No JavaScript.', items: [
+      ['Underline Sweep', 'Nav line enters from the left, exits to the right.', 'css'],
+      ['Shimmer Type', 'Gradient text with a sweeping band of light.', 'css'],
+      ['Letter Cascade', 'Letters rise out of a mask with a stagger.', 'css'],
+      ['Endless Marquee', 'Seamless ticker, faded edges, pauses on hover.', 'css'],
+      ['Aurora Grain', 'Blurred drifting blobs under SVG film grain.', 'css svg'] ] },
+    { id: 'yellow', name: 'Yellow belt', theme: 'CSS power tools', xp: 90, blurb: '@property, clip-path, blend modes, 3D and SVG filters.', items: [
+      ['Border Beam', 'A light beam circling a card’s border.', 'css'],
+      ['Clip Reveal', 'Images and captions unmask on hover with clip-path.', 'css'],
+      ['Difference Blend', 'A headline that inverts over moving shapes.', 'css'],
+      ['Flip Card 3D', 'Perspective flip with layered depth.', 'css'],
+      ['Gooey Menu', 'Buttons that melt apart with an SVG goo filter.', 'css svg'] ] },
+    { id: 'orange', name: 'Orange belt', theme: 'Scroll & SVG', xp: 130, blurb: 'Scroll-driven timelines, sticky stacks and drawn lines.', items: [
+      ['Scroll Story', 'Reading progress bar and view-timeline reveals.', 'css'],
+      ['Stacking Cards', 'Sticky cards that shrink as the next one lands.', 'css'],
+      ['Signature Draw', 'SVG strokes that draw themselves in sequence.', 'svg css'],
+      ['Liquid Button', 'Turbulence distortion that wobbles on hover.', 'svg js'],
+      ['Pinned Gallery', 'Vertical scroll drives a horizontal track.', 'css'] ] },
+    { id: 'green', name: 'Green belt', theme: 'Pointer & JS motion', xp: 170, blurb: 'The animation loop and lerp, the core of every effect.', items: [
+      ['Spotlight Cards', 'A glow that follows the cursor across a grid.', 'js css'],
+      ['Magnetic Button', 'A button pulled toward the pointer, springing back.', 'js'],
+      ['Holo Tilt', '3D tilt with glare and holographic foil.', 'js css'],
+      ['Text Scramble', 'Words decode through random glyphs on hover.', 'js'],
+      ['Lerp Cursor', 'A trailing custom cursor that grows over links.', 'js'] ] },
+    { id: 'blue', name: 'Blue belt', theme: 'JS systems', xp: 230, blurb: 'State, physics and layout animation at scale.', items: [
+      ['Image Trail', 'Images spawn and fade along the pointer’s path.', 'js'],
+      ['FLIP Expand', 'A thumbnail grows into a full-screen view.', 'js'],
+      ['View Transition Gallery', 'Shared-element morphs with startViewTransition.', 'js css'],
+      ['Infinite Drag Grid', 'Drag in any direction forever, with inertia.', 'js'],
+      ['Smooth Scroll Skew', 'Lerped scrolling with velocity skew and parallax.', 'js'] ] },
+    { id: 'purple', name: 'Purple belt', theme: 'Canvas 2D', xp: 290, blurb: 'Thousands of particles and pixels at 60fps.', items: [
+      ['Dot Field', 'A dot grid that parts around the cursor.', 'canvas'],
+      ['Particle Text', 'A word assembled from particles that scatter.', 'canvas'],
+      ['Flow Field', 'Particles drifting along a noise field, leaving trails.', 'canvas'],
+      ['Pixel Dissolve', 'Image transitions through a pixelated mosaic.', 'canvas'] ] },
+    { id: 'black', name: 'Black belt', theme: 'Shaders & the boss', xp: 380, blurb: 'Raw WebGL, then everything at once.', items: [
+      ['Shader Gradient', 'A living gradient from a fragment shader and noise.', 'webgl'],
+      ['Liquid Lens', 'Image distortion and RGB split around the cursor.', 'webgl'],
+      ['Boss: Launch Day', 'Preloader, split-text hero, shader background, magnetic CTA and custom cursor.', 'combo', true] ] }
+  ];
+  var LABEL = { css: 'CSS', svg: 'SVG', js: 'JS', canvas: 'Canvas', webgl: 'WebGL', combo: 'Combo' };
+  var host = document.getElementById('belts');
+  BELTS.forEach(function (b) {
+    var row = document.createElement('article');
+    row.className = 'beltrow';
+    row.dataset.belt = b.id;
+    row.style.setProperty('--c', 'var(--belt-' + b.id + ')');
+    var meta = '<div class="beltmeta"><h3>' + b.name + '</h3><div class="theme">' + b.theme + '</div><p>' + b.blurb + '</p><div class="xp">' + b.xp + ' XP per ★★★ clear</div></div>';
+    var tiles = b.items.map(function (it) {
+      var tags = it[2].split(' ').map(function (t) { return '<span class="tag ' + t + '">' + LABEL[t] + '</span>'; }).join('');
+      return '<div class="tile' + (it[3] ? ' boss' : '') + '"><h4>' + it[0] + '</h4><p>' + it[1] + '</p><div class="tags">' + tags + '</div></div>';
+    }).join('');
+    row.innerHTML = meta + '<div class="tiles">' + tiles + '</div>';
+    host.appendChild(row);
+  });
+
+  // ---------- Live round ----------
+  var HTML = '<nav class="nav"><a href="#" class="link">Work</a><a href="#" class="link">Studio</a><a href="#" class="link">Journal</a><a href="#" class="link">Contact</a></nav>';
+  var BASE = 'body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f1efe8;color:#1b1a2e;font:600 clamp(1.3rem,3.4vw,2rem)/1.2 system-ui,sans-serif}\n.nav{display:flex;flex-wrap:wrap;gap:1em;padding:1rem}\n';
+  var STARTER = [
+    '.link {',
+    '  color: inherit;',
+    '  /* TODO: remove the default underline',
+    '     and draw your own line */',
+    '}',
+    '',
+    '/* TODO: the hover and focus state */',
+    ''
+  ].join('\n');
+  var SOLUTION = [
+    '.link {',
+    '  color: inherit;',
+    '  text-decoration: none;',
+    '  padding-bottom: 0.15em;',
+    '  background: linear-gradient(currentColor 0 0)',
+    '    no-repeat right bottom / 0% 3px;',
+    '  transition: background-size .5s cubic-bezier(.7,0,.2,1);',
+    '}',
+    '',
+    '.link:hover,',
+    '.link:focus-visible {',
+    '  background-size: 100% 3px;',
+    '  background-position: left bottom;',
+    '}',
+    ''
+  ].join('\n');
+  var HINTS = [
+    'A gradient can be a solid line: linear-gradient(currentColor 0 0). Give it no-repeat and a size of 0% 3px.',
+    'Transition background-size. On hover, set it to 100% 3px.',
+    'The direction trick: rest at background-position: right bottom, hover at left bottom.'
+  ];
+
+  var editor = document.getElementById('css');
+  var yours = document.getElementById('yours');
+  var target = document.getElementById('target');
+  var checksEl = document.getElementById('checks');
+  var revealed = false;
+  var hintsUsed = 0;
+  var passed = false;
+
+  function doc(css) {
+    return '<!doctype html><html><head><meta charset="utf-8"><style>' + BASE + css + '</style></head><body>' + HTML + '</body></html>';
+  }
+  function strip(s) { return s.replace(/\/\*[\s\S]*?\*\//g, ''); }
+  function rules(d) {
+    var out = [];
+    function walk(list) {
+      if (!list) return;
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i];
+        if (r.selectorText) out.push(r);
+        if (r.cssRules) walk(r.cssRules);
+      }
+    }
+    for (var i = 0; i < d.styleSheets.length; i++) { try { walk(d.styleSheets[i].cssRules); } catch (e) {} }
+    return out;
+  }
+  function hasRule(d, re, prop) {
+    return rules(d).some(function (r) { return re.test(r.selectorText) && (!prop || r.style.getPropertyValue(prop) !== ''); });
+  }
+  var CHECKS = [
+    { label: 'The browser underline is gone', run: function (w, d) { return w.getComputedStyle(d.querySelector('.link')).textDecorationLine === 'none'; } },
+    { label: 'Links have a transition', run: function (w, d) { return w.getComputedStyle(d.querySelector('.link')).transitionDuration.split(',').some(function (x) { return parseFloat(x) > 0; }); } },
+    { label: 'A :hover rule changes the line’s size or scale', run: function (w, d) { return hasRule(d, /:hover/, 'background-size') || hasRule(d, /:hover/, 'transform') || hasRule(d, /:hover/, 'scale'); } },
+    { label: 'Keyboard focus gets the effect too', run: function (w, d) { return hasRule(d, /:focus-visible/); } }
+  ];
+
+  function renderChecks(states) {
+    checksEl.innerHTML = '';
+    CHECKS.forEach(function (c, i) {
+      var li = document.createElement('li');
+      var s = states ? states[i] : 'idle';
+      li.dataset.s = s;
+      li.innerHTML = '<span class="dot" aria-hidden="true">' + (s === 'pass' ? '✓' : s === 'fail' ? '✕' : '') + '</span><span>' + c.label + '<span style="position:absolute;left:-9999px"> (' + s + ')</span></span>';
+      checksEl.appendChild(li);
+    });
+  }
+
+  var timer;
+  function load() {
+    var src = doc(editor.value);
+    try { localStorage.setItem('fxdojo-review-css', editor.value); } catch (e) {}
+    return new Promise(function (resolve) {
+      yours.onload = function () { resolve(); };
+      yours.srcdoc = src;
+    });
+  }
+  editor.addEventListener('input', function () {
+    clearTimeout(timer);
+    timer = setTimeout(load, 350);
+  });
+  editor.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab' && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault();
+      var s = editor.selectionStart, en = editor.selectionEnd;
+      editor.value = editor.value.slice(0, s) + '  ' + editor.value.slice(en);
+      editor.selectionStart = editor.selectionEnd = s + 2;
+      editor.dispatchEvent(new Event('input'));
+    }
+  });
+
+  function score() {
+    var feel = [1, 2, 3].every(function (n) { return document.getElementById('feel-' + n).checked; });
+    var stars = 0;
+    if (passed) { stars = 1; if (feel) stars = 2; if (feel && !revealed) stars = 3; }
+    var xp = Math.round(60 * stars / 3 * Math.max(0.5, 1 - hintsUsed * 0.1));
+    var el = document.getElementById('stars');
+    el.innerHTML = '<b>' + '★'.repeat(stars) + '</b>' + '★'.repeat(3 - stars);
+    el.setAttribute('aria-label', stars + ' of 3 stars');
+    document.getElementById('xp').textContent = xp + ' XP';
+    var note = !passed ? 'Pass every check to earn the first star.'
+      : !feel ? 'Now compare with the target and tick the look-and-feel list.'
+      : revealed ? 'Cleared with the solution loaded, so ★★ is the cap.'
+      : 'Clean clear.' + (hintsUsed ? ' ' + hintsUsed + ' hint' + (hintsUsed > 1 ? 's' : '') + ' used: −' + hintsUsed * 10 + '% XP.' : '');
+    document.getElementById('score-note').textContent = note;
+  }
+  [1, 2, 3].forEach(function (n) { document.getElementById('feel-' + n).addEventListener('change', score); });
+
+  document.getElementById('run').addEventListener('click', function () {
+    renderChecks(CHECKS.map(function () { return 'run'; }));
+    load().then(function () {
+      var w = yours.contentWindow, d = w.document;
+      var states = CHECKS.map(function (c) { try { return c.run(w, d) ? 'pass' : 'fail'; } catch (e) { return 'fail'; } });
+      var i = 0;
+      (function step() {
+        if (i > states.length) return;
+        renderChecks(states.map(function (s, j) { return j < i ? s : 'run'; }));
+        if (i === states.length) { passed = states.every(function (s) { return s === 'pass'; }); score(); return; }
+        i++;
+        setTimeout(step, 180);
+      })();
+    });
+  });
+
+  var hintBtn = document.getElementById('hint');
+  var hintText = document.getElementById('hint-text');
+  hintBtn.addEventListener('click', function () {
+    if (hintsUsed >= HINTS.length) return;
+    hintsUsed++;
+    hintText.hidden = false;
+    hintText.textContent = HINTS.slice(0, hintsUsed).map(function (h, i) { return (i + 1) + '. ' + h; }).join('\n');
+    hintText.style.whiteSpace = 'pre-line';
+    hintBtn.textContent = hintsUsed < HINTS.length ? 'Hint ' + (hintsUsed + 1) + ' of 3' : 'No more hints';
+    hintBtn.disabled = hintsUsed >= HINTS.length;
+    score();
+  });
+
+  var revealBtn = document.getElementById('reveal');
+  revealBtn.addEventListener('click', function () {
+    if (!revealed && revealBtn.dataset.armed !== '1') {
+      revealBtn.dataset.armed = '1';
+      revealBtn.textContent = 'Sure? Caps you at ★★';
+      setTimeout(function () { if (!revealed) { revealBtn.dataset.armed = ''; revealBtn.textContent = 'Load solution'; } }, 3000);
+      return;
+    }
+    revealed = true;
+    editor.value = SOLUTION;
+    revealBtn.textContent = 'Solution loaded';
+    revealBtn.disabled = true;
+    load();
+    score();
+  });
+
+  // Preview modes
+  var stage = document.getElementById('stage');
+  var viewpane = document.getElementById('viewpane');
+  viewpane.querySelectorAll('.tab[data-view]').forEach(function (t) {
+    t.addEventListener('click', function () {
+      viewpane.querySelectorAll('.tab[data-view]').forEach(function (o) { o.setAttribute('aria-selected', String(o === t)); });
+      stage.dataset.view = t.dataset.view;
+      viewpane.dataset.view = t.dataset.view;
+    });
+  });
+  var cut = document.getElementById('cut');
+  cut.addEventListener('input', function () { stage.style.setProperty('--cut', cut.value + '%'); });
+
+  var saved = null;
+  try { saved = localStorage.getItem('fxdojo-review-css'); } catch (e) {}
+  editor.value = saved || STARTER;
+  target.srcdoc = doc(SOLUTION);
+  renderChecks();
+  load();
+  score();
+})();
+</script>

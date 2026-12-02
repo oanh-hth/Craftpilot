@@ -16,6 +16,7 @@
   },
   "ignorePatterns": [
     "reference/**",
-    "dist/**"
+    "dist/**",
+    "dist-dojo/**"
   ]
 }
